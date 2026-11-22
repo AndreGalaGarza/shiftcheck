@@ -401,3 +401,41 @@ For each gate: (a) propose a brief implementation plan; (b) write code/tests in 
 ---
 
 **Use this specification as the implementation source of truth.** If a proposed change conflicts with a confirmed decision or expands the MVP, flag it for the project owner rather than making the change silently. Never omit validation and edge cases to gain time for optional features.
+
+## 13. Mandatory BIOSTAT 615 course-submission addendum — November 20, 2026
+
+**Authority and compatibility:** This section incorporates course requirements verified against the supplied `project_checkpoint.html`, `project_description.html`, and `project_submission_guidelines.html`. It supplements delivery/acceptance requirements only; it does **not** replace §§1–12, alter the 41 confirmed decisions, add statistical features, or convert optional public deployment into a mandatory expansion of the approved technical MVP. If Canvas publishes newer instructions, follow those.
+
+### 13.1 Checkpoint: Monday, November 23, 2026, 11:59 p.m. America/Detroit
+
+- Push **current, actually existing code** to an instructor-accessible GitHub repository. Public is the default. If private, add GitHub user `hyunminkang` as collaborator and state the reason in the checkpoint Google Doc's optional comments section; finalize any special sharing arrangement with the instructor by this checkpoint.
+- Make a copy of the course's checkpoint Google Doc template; provide its header (name/uniqname, project title, Track A, repository URL), **5–10 project steps** marked `Working`, `Not working` (with reason), or `Not started`; **feedback requested** (or `None`); and a **video plan** (hosting, target minutes, and presentation style). Share the Doc with `hmkang@umich.edu` as **Commenter**.
+- Submit the Google Doc URL to the Canvas checkpoint assignment as a **Website URL**, and verify the repository and Doc can be opened by the instructor. The checkpoint is graded on current code and honest documentation, **not** on the amount of implementation completed. The earlier G0–G2/preliminary-G3 target remains aspirational, not an instructor-mandated checkpoint gate.
+
+### 13.2 Final: Thursday, December 17, 2026, 3:30 p.m. America/Detroit
+
+- Submit via Canvas **three URLs**: repository, 5–10-minute video, and deployed Track A app URL. If the app is not deployed, the final guideline expressly permits a documented exception: the README must explain **why** and supply fully working fresh-clone local install/run instructions; do not invent a deployed link or present nondeployment as equivalent to the preferred deployed deliverable. Check Canvas handling of the third URL if relying on this exception.
+- Repository must contain a **`LICENSE` file** for original project code; a real commit history; working code; pinned dependencies; and a README describing purpose/audience, methods and references, app use, verification, third-party credits/license compliance, and deployment status/local reproduction. Repo is normally public; any private alternative must have been agreed with the instructor by the checkpoint. No credentials or private records in repository or history.
+- **Use an agentic coding tool** during implementation (a CLI/IDE agent able to read, edit, and run the repository); chat-only copy/paste does not meet the course requirement. Verify and understand its output. An `AI_USAGE.md` or development tutorial is **optional**, not a required submitted file; preserving credible examples of agent use/testing is recommended to support the required video explanation.
+- The 5–10-minute video must show the **working application in an actual screen demonstration**, explain the **agentic development workflow and at least one concrete verification/failure lesson**, and discuss limitations. A public/unlisted YouTube link or U-M-accessible shared MP4 is supported; verify link access, audible narration, and captions. Video/repository links may be shared with classmates.
+- Automated `pytest` and GitHub Actions CI remain **required by this approved project SPEC** even though the instructor's general final guidelines describe automated tests and CI as optional enrichment across the class. Keep the stronger approved project commitment.
+
+### 13.3 Additional course acceptance checks
+
+| ID | Required verifiable outcome | Source |
+|---|---|---|
+| COURSE-01 | Before checkpoint cutoff: GitHub current code accessible; Google Doc with steps/status, feedback, and video plan shared as Commenter; Doc URL submitted in Canvas Website URL field | `project_checkpoint.html` |
+| COURSE-02 | Agentic repo-aware coding tool used during implementation; author independently tests and understands generated computations | `project_description.html`; `project_submission_guidelines.html` |
+| COURSE-03 | Final repository has `LICENSE`, realistic history, documented source credits, and clean-clone install/run instructions | `project_submission_guidelines.html` |
+| COURSE-04 | Deployment URL works publicly, **or** README documents why undeployed and verifies the fresh-clone local fallback; never imply deployment when absent | `project_submission_guidelines.html` |
+| COURSE-05 | Final Canvas includes repository/video/deployment-link handling; 5–10-minute video has a real app screen demonstration and agentic-workflow/verification discussion; URLs and permissions checked | `project_submission_guidelines.html` |
+
+### 13.4 Minimal change log (November 20, 2026)
+
+| Location | Change | Why essential |
+|---|---|---|
+| **New §13** (append-only; original §§1–12 unchanged) | Specify actual checkpoint cutoff, Google Doc format, permissions, Canvas Website URL submission, and non-MVP checkpoint grading | The original §9 stated only a technical checkpoint target; the official checkpoint specifies additional mandatory deliverables |
+| **New §13** | Add repository `LICENSE`, required agentic coding, final link submission rules, and video content/permissions | These instructor-mandated acceptance conditions were omitted or underspecified in §2, §8, and §9 |
+| **New §13** | Describe instructor's expected deployed app and explicit documented no-deployment fallback | Avoid interpreting the approved decision to make hosting optional as an exemption from the instructor's deployment/README submission policy |
+
+**Baseline preservation:** The substantive statistical architecture, non-goals, G0–G6 acceptance gates, and **confirmed decisions 1–41 are unchanged**. `SPEC_AUDIT.md` supplies compact traceability IDs without renumbering the original SPEC.
