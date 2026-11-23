@@ -1,0 +1,8 @@
+# SPEC §4.4 / D40: 25 MB per uploaded CSV. Streamlit's maxUploadSize is in MB;
+# exact byte and 100,000-row checks are enforced in code (PLAN T006).
+[server]
+maxUploadSize = 25
+headless = true
+
+[browser]
+gatherUsageStats = false
