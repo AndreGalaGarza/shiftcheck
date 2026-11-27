@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "SHIFTCheck",
   "course": "BIOSTAT 615",
-  "purpose": "Operational schedule for the future do-all runner; the PEP and applicable verified course decisions remain authoritative. No completion or approval status is asserted.",
+  "purpose": "Operational schedule for do-all, synchronized with the approved SHIFTCheck post-checkpoint v1.1 planning documents; the PEP and applicable verified course decisions remain authoritative. No completion or approval status is asserted.",
   "paths": {
     "project_instructions": "CLAUDE.md",
     "task_status": "TASK_STATUS.md",
@@ -20,9 +20,9 @@
   "source_provenance": {
     "tracker": "Fall_2026_Claude_Code_Execution_Tracker_Dark.html",
     "tracker_sha256": "66c311fc88182632e09e6692bef119c0fa8108359558536006646d0ca639ca88",
-    "prompt_library_sha256_at_extraction": "ba111cd2349fe5e9cf26561c067a24bf9f0e3b3a5e4379872be8df9ad5c387c1",
+    "prompt_library_sha256_at_extraction": "e3dbf45a3987df6f914e49c862951d5d10a4476931160e4e1ae3f5bf6c77e971",
     "source_location_rule": "Resolve exact heading and read the complete prompt and applicable shared instructions; line hints and extraction hash are provenance, not a substitute for validation. Stop if source meaning or task identity conflicts.",
-    "recommendation_source": "Model, effort, context action, task categories and display order copied from the dark-mode tracker; newer reported WearSense permission and supplied SHIFTCheck audit reflected in notes."
+    "recommendation_source": "Original tracker supplies historical existing task model, effort, context and category assignments. Revised November 27, 2026 SHIFTCheck PLAN and CLAUDE_PROMPTS supply current task order, headings, reviews and prerequisites; T041 uses Opus medium and clear (new scheduling recommendation), V11 human_only. Original tracker name/hash retained as historical provenance, not a claim that it contains these revisions."
   },
   "workflow": {
     "mode": "one_explicitly_requested_task",
@@ -71,19 +71,22 @@
     "runtime_requirements": "Before use, verify locally installed Claude Code model IDs, effort, permissions, supported session/skill interfaces and Git authentication; this configuration does not implement orchestration or grant authorization."
   },
   "project_notes": [
-    "V0–V10 and D1–D6 are human checklists, not executable /do prompts; perform them at all applicable tasks, not merely at the displayed milestone.",
-    "T026–T031 may be scheduled separately when prerequisites allow.",
-    "Verify the approved SPEC SHA-256 before setup; do not regenerate or alter the frozen specification.",
-    "Reconcile the November 23 checkpoint using actual evidence, not invented or backdated completion."
+    "V0–V11 and D1–D6 are human checklists, not executable /do prompts; perform at all applicable tasks, not merely at displayed milestones. V11 is sole-owner utility evaluation; no external participants.",
+    "SETUP-00 is optional if orientation/guardrails missing; T001 is mandatory reconciliation. T004 is historical record only; submitted per owner, receipt/access unverified, no resubmission or backdating; missing historical evidence does not block coding.",
+    "Default primary order follows revised PLAN §1: T001–T004, T026, T005–T016, T022–T023, T027–T032, T041, T017–T021, T024–T025, T033–T040. T026–T031 may advance when actual prerequisites allow; continue fixture-based core if source branch blocked. T036 evidence collection is continuous.",
+    "G5 before G4; full G1 includes UCI demo and validation. T041 requires T032,T016,T023 and owner V11 signoff before supporting work. No fixture-only substitution for the UCI utility milestone. T034 repeats affected checks; T035/T039 reuse evidence. G6 requires all original gates plus §14 evidence.",
+    "Verify approved SPEC v1.1 SHA-256; do not alter frozen specification. SPEC_AUDIT.md is historical/optional in revised PEP, with aliases in PLAN §6; existing supplementary path retained for do-all schema compatibility.",
+    "All 14 required MVP items, D1–D41 and COURSE-01–05 retained. Final deadline December 17, 2026, 3:30 PM America/Detroit. No implementation progress inferred.",
+    "Managed v1 cannot authorize dependency installs, external transfers/deployment or restricted data. Use permitted owner-supervised manual operations and import evidence as needed. Notes are not machine-enforced gate rules; review do-all gates.py and any pinned checksum/instructions separately."
   ],
   "counts": {
-    "total": 59,
-    "primary": 40,
+    "total": 61,
+    "primary": 41,
     "conditional": 0,
-    "supplementary": 19,
-    "skill_id": 41,
+    "supplementary": 20,
+    "skill_id": 42,
     "source_prompt": 1,
-    "human_only": 17
+    "human_only": 18
   },
   "tasks": [
     {
@@ -106,10 +109,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "## 3. Initial repository and Claude Code setup prompt (SETUP-00)",
-        "line_hint": 68
+        "line_hint": 71
       },
-      "human_review": "Review current checkout, revised SPEC §13 and required sources; verify proposed CLAUDE.md.",
-      "notes": "Verify revised SPEC hash and the supplied planning/SPEC_AUDIT.md locally.",
+      "human_review": "Review actual checkout, complete revised SPEC §§1–14, D1–D41, PLAN T001–T041, required course sources and any proposed CLAUDE.md change. Verify evidence and preserve prior work.",
+      "notes": "Optional orientation only if guardrails/setup missing; T001 is sufficient to begin otherwise. Verify approved v1.1 SPEC hash. SPEC_AUDIT.md is historical/optional in revised PEP; PLAN §6 reproduces aliases. Existing do-all supplementary path retained pending local verification.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -134,10 +137,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T001 — Inspect and reconcile existing repository",
-        "line_hint": 101
+        "line_hint": 104
       },
       "human_review": "Concrete repository inventory, evidence-backed task-status reconciliation, and no overwritten prior implementation. Owner sees inventory and authorizes reuse/next task; any unexpectedly completed task is marked Done only after its acceptance evidence exists.",
-      "notes": "",
+      "notes": "PLAN prerequisites: None. Human checkpoint(s): V0. Workstream: Reconcile / G0. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -162,10 +165,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T002 — Establish Python environment and typed analysis contracts",
-        "line_hint": 152
+        "line_hint": 156
       },
       "human_review": "Pinned environment imports; app boots; contract tested; privacy banner visible; current code on a branch with incremental commits. Document environment commands and diff; tests executed rather than asserted.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T001. Human checkpoint(s): V0. Workstream: Foundation / G0. Verify actual evidence; display order is not a dependency graph. Dependency installation is outside managed v1; use an authorized manual workflow when needed.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -190,10 +193,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T003 — Start deterministic test harness and push/PR CI",
-        "line_hint": 203
+        "line_hint": 207
       },
       "human_review": "Test discovery, no network-dependent UCI fixture, push/PR workflow configured, observed local/CI results recorded honestly. Commit concise test baseline; keep failing CI visible if unresolved.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T002. Human checkpoint(s): —. Workstream: Foundation / G0. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -201,7 +204,7 @@
     {
       "id": "T004",
       "category": "primary",
-      "description": "Submit honest November 23 checkpoint",
+      "description": "Reconcile submitted November 23 checkpoint (historical record only)",
       "execution_mode": "skill_id",
       "model": "claude-haiku-5-5",
       "effort": "low",
@@ -217,11 +220,11 @@
       "interactive_invocation": "/do T004",
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T004 — Submit honest November 23 checkpoint",
-        "line_hint": 254
+        "section_heading": "### Prompt T004 — Reconcile submitted November 23 checkpoint (historical record only)",
+        "line_hint": 258
       },
-      "human_review": "Current code pushed; 5–10 steps/status/feedback/video plan present; instructor access; website-URL submission receipt dated before cutoff. Human verifies repository/Doc/Canvas access and records receipt. Checkpoint does not require G1–G3.",
-      "notes": "",
+      "human_review": "Submitted per owner is recorded distinctly from independently verified access/receipt; missing evidence identified. Owner reviews record; leave unverified evidence marked as such, move to next coding task regardless.",
+      "notes": "PLAN prerequisites: T001. Human checkpoint(s): V0. Workstream: Historical checkpoint (Nov 23 hard cutoff; submitted per owner). Verify actual evidence; display order is not a dependency graph. Historical record only: checkpoint submitted per owner; receipt/access unverified until inspected. No resubmission, backdating or new feedback request; missing historical evidence does not block substantive coding.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -240,10 +243,41 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V0 — Repo/contract/checkpoint truth",
-        "line_hint": 2145
+        "line_hint": 2121
       },
-      "human_review": "Check actual checkpoint receipt, repository and approved contract.",
+      "human_review": "Review actual repository/contract, current evidence, and historical checkpoint submission/access if available. Record owner-reported submission and instructor feedback; no backdating or resubmission; absent historical evidence does not block current coding.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T026",
+      "category": "primary",
+      "description": "Verify UCI canonical source, rights, and variable timing",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T026",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T026 — Verify UCI canonical source, rights, and variable timing",
+        "line_hint": 265
+      },
+      "human_review": "Canonical source identity/digest committed and defensible; redistribution cleared before data committed; no feature timing violation knowingly included. Explicit human signoff before T027–T031 release-sensitive work.",
+      "notes": "PLAN prerequisites: T002. Human checkpoint(s): V7. Workstream: Early UCI source branch / G1. Verify actual evidence; display order is not a dependency graph. Early independent source lane after T002. Owner performs authorized external retrieval/rights review outside managed v1 if needed; do not infer a checksum.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -271,10 +305,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T005 — Create independent tiny binary and two-cohort fixtures",
-        "line_hint": 305
+        "line_hint": 316
       },
       "human_review": "Fixtures cover three mode-shaped inputs, missing/invalid variants, no external download, fixed expected outputs. Tests exist and sample values are traceable by human inspection.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T002. Human checkpoint(s): —. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -299,10 +333,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T006 — Read CSV safely and enforce hard resource limits",
-        "line_hint": 356
+        "line_hint": 367
       },
       "human_review": "Oversized/invalid files fail cleanly; valid fixture returns full expected row count; no record values echoed in errors. Run targeted tests and inspect error text in UI harness.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T005. Human checkpoint(s): V1. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -327,10 +361,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T007 — Implement explicit label/probability mapping and cohort validity",
-        "line_hint": 407
+        "line_hint": 418
       },
       "human_review": "Each valid cohort has correct normalized labels/possibly absent predictions; invalid states explain why; row totals preserved. Human checks mapping examples, error behavior, and declarations.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T006. Human checkpoint(s): V1. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -357,10 +391,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T008 — Compute core labeled-cohort metrics with independent checks",
-        "line_hint": 458
+        "line_hint": 469
       },
       "human_review": "Values and class counts exactly match references; unavailable reason not numeric sentinel. Targeted pytest green and hand example documented; owner reviews calculations.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T007. Human checkpoint(s): V2. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -385,10 +419,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T009 — Wire first standalone labeled Streamlit evaluation",
-        "line_hint": 509
+        "line_hint": 520
       },
       "human_review": "App evaluates a fixture end to end with exact expected metrics; invalid upload has no misleading output. Launch locally and capture human-approved screenshot/values; tests green.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T007,T008. Human checkpoint(s): V2. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -413,10 +447,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T010 — Add correct ROC chart to the first end-to-end path",
-        "line_hint": 560
+        "line_hint": 571
       },
       "human_review": "A valid labeled fixture displays numerical metrics plus ROC; no chart for undefined case; manual visual inspection recorded. Owner signs off first complete tiny end-to-end evaluation.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T008,T009. Human checkpoint(s): V2. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -435,7 +469,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V2 — Brier, AUROC and ROC",
-        "line_hint": 2205
+        "line_hint": 2178
       },
       "human_review": "Independently calculate toy Brier/AUROC and verify ROC undefined cases.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
@@ -465,10 +499,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T011 — Add independently mapped two-cohort and fully unlabeled modes",
-        "line_hint": 611
+        "line_hint": 622
       },
       "human_review": "Two-cohort rows retained and correct mode-specific N/A shown; no label guessing. Human checks mode transitions, mapping, and unlabeled explanation.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T007,T009. Human checkpoint(s): V1. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -493,10 +527,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T012 — Validate shift feature compatibility and ID overlap warnings",
-        "line_hint": 662
+        "line_hint": 673
       },
       "human_review": "Compatible selectable columns only; incompatible inputs explain remediation; no record identifiers in warning messages. Owner reviews selected features and overlap warning semantics.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T011. Human checkpoint(s): V1. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -521,10 +555,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T013 — Guarantee session scope, privacy defaults, and stale-result invalidation",
-        "line_hint": 713
+        "line_hint": 724
       },
       "human_review": "Privacy warnings visible; no automatic persistence or cross-session leakage; run fingerprint matches displayed analysis. Human reviews session behavior and privacy statements; do not call session processing secure deletion.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T009,T011. Human checkpoint(s): V1,V8. Workstream: Foundation / G1–G2. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -543,7 +577,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V1 — Input semantics, privacy and state",
-        "line_hint": 2168
+        "line_hint": 2141
       },
       "human_review": "Review labeled/unlabeled modes, safe validation, session isolation and state invalidation.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
@@ -574,10 +608,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T014 — Compute reference-consistent quantile calibration edges",
-        "line_hint": 764
+        "line_hint": 775
       },
       "human_review": "Edges identical for reference/eval, effective bin count <= requested, all eligible p assigned exactly once. Owner reviews boundary table and tie behavior.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T008. Human checkpoint(s): V3. Workstream: Flagship calibration / G3. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -602,10 +636,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T015 — Compute calibration tables with count invariants",
-        "line_hint": 815
+        "line_hint": 826
       },
       "human_review": "Both cohorts reconcile to their n and use same edges; invalid rates never plotted as 0. Owner checks small explicit calibration table.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T014,T008. Human checkpoint(s): V3. Workstream: Flagship calibration / G3. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -630,10 +664,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T016 — Render calibration tables and paired reliability diagram",
-        "line_hint": 866
+        "line_hint": 877
       },
       "human_review": "An interactive coherent chart/table uses shared boundaries and explains limits; owner can reproduce chart points by hand. Manual screenshot and independent numerical spot check approved.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T011,T013,T015. Human checkpoint(s): V3. Workstream: Flagship calibration / G3. Verify actual evidence; display order is not a dependency graph. Retain V3 checks for U-C; no assumed calibration direction.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -652,9 +686,337 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V3 — Reference-bin calibration",
-        "line_hint": 2228
+        "line_hint": 2201
       },
-      "human_review": "Verify tie collapse, full-domain edges and bin totals.",
+      "human_review": "Verify tie collapse, full-domain edges and bin totals. Retain evidence for SPEC §14 U-C.",
+      "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T022",
+      "category": "primary",
+      "description": "Implement stable monotone log-odds distortion",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T022",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T022 — Implement stable monotone log-odds distortion",
+        "line_hint": 928
+      },
+      "human_review": "Finite in-[0,1] results; identity within tolerance; endpoints exact; rank generally preserved; undefined inputs rejected. Owner reviews formula and edge cases.",
+      "notes": "PLAN prerequisites: T008. Human checkpoint(s): V6. Workstream: Flagship stress / G5. Verify actual evidence; display order is not a dependency graph.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T023",
+      "category": "primary",
+      "description": "Show original vs distorted evaluation comparisons",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T023",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T023 — Show original vs distorted evaluation comparisons",
+        "line_hint": 979
+      },
+      "human_review": "Visible original/transformed table/plot and prominent artificial label; no real-drift claim. Owner approves distortion behavior and displayed caveat.",
+      "notes": "PLAN prerequisites: T013,T015,T016,T022. Human checkpoint(s): V6. Workstream: Flagship stress / G5. Verify actual evidence; display order is not a dependency graph. Retain V6 checks for U-S identity and fixed (-1,1), (0,2) settings.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V6",
+      "category": "manual",
+      "description": "Log-odds stress test",
+      "execution_mode": "human_only",
+      "model": null,
+      "effort": null,
+      "context_action": null,
+      "git_checkpoint": false,
+      "interactive_commands_before_prompt": [],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### V6 — Log-odds stress test",
+        "line_hint": 2267
+      },
+      "human_review": "Check endpoints, identity, rank, fixed labels/reference and artificial disclosure. Retain identity and fixed (-1,1), (0,2) transform evidence for U-S.",
+      "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T027",
+      "category": "primary",
+      "description": "Normalize UCI data, labels, and one-encounter-per-patient selection",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T027",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T027 — Normalize UCI data, labels, and one-encounter-per-patient selection",
+        "line_hint": 1031
+      },
+      "human_review": "All selected rows have unique patients, correct target mapping and documented missingness. Owner reviews sample source-code mapping and selection invariants.",
+      "notes": "PLAN prerequisites: T026. Human checkpoint(s): V7. Workstream: UCI demo branch / G1. Verify actual evidence; display order is not a dependency graph.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T028",
+      "category": "primary",
+      "description": "Make disjoint outcome-stratified 60/20/20 partitions",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T028",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T028 — Make disjoint outcome-stratified 60/20/20 partitions",
+        "line_hint": 1082
+      },
+      "human_review": "No patient overlap and correct counts; explicit 60/20/20 reproducibility. Human checks patient-disjointness and stratification evidence.",
+      "notes": "PLAN prerequisites: T027. Human checkpoint(s): V7. Workstream: UCI demo branch / G1. Verify actual evidence; display order is not a dependency graph.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T029",
+      "category": "primary",
+      "description": "Fit fixed development-only logistic pipeline and emit held-out predictions",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "compact_if_needed",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/context",
+        "/compact",
+        "/model claude-opus-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T029",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T029 — Fit fixed development-only logistic pipeline and emit held-out predictions",
+        "line_hint": 1133
+      },
+      "human_review": "Two valid patient-disjoint held-out exports with synthetic IDs, correct feature set and fixed model; no retraining at app launch. Owner reviews leakage audit and model configuration.",
+      "notes": "PLAN prerequisites: T028. Human checkpoint(s): V7. Workstream: UCI demo branch / G1. Verify actual evidence; display order is not a dependency graph.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T030",
+      "category": "primary",
+      "description": "Generate artificial 50% age-enriched comparison subset",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T030",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T030 — Generate artificial 50% age-enriched comparison subset",
+        "line_hint": 1184
+      },
+      "human_review": "Constructed cohort is a deterministic original-comparison subset; overlap and non-temporal nature documented. Human signs off constructed-shift provenance and actual group frequencies.",
+      "notes": "PLAN prerequisites: T029. Human checkpoint(s): V7. Workstream: UCI demo branch / G1. Verify actual evidence; display order is not a dependency graph.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T031",
+      "category": "primary",
+      "description": "Freeze reproducible demo artifacts and integrity manifest",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "continue",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/model claude-sonnet-5-5",
+        "/effort medium"
+      ],
+      "interactive_invocation": "/do T031",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T031 — Freeze reproducible demo artifacts and integrity manifest",
+        "line_hint": 1235
+      },
+      "human_review": "Three CSVs and manifest replay exactly; source rights recorded; app runtime offline. Human approves provenance, source redistributability and full regeneration evidence.",
+      "notes": "PLAN prerequisites: T026,T027,T028,T029,T030. Human checkpoint(s): V7. Workstream: UCI demo branch / G1. Verify actual evidence; display order is not a dependency graph. External retrieval and restricted inputs are not authorized by this configuration; use the permitted verified local/manual workflow.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T032",
+      "category": "primary",
+      "description": "Load and label bundled demo scenarios without runtime training",
+      "execution_mode": "skill_id",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-sonnet-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T032",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T032 — Load and label bundled demo scenarios without runtime training",
+        "line_hint": 1286
+      },
+      "human_review": "Both flagship use cases work on bundled data locally/offline with validated core metrics, shared bins, stress controls and scenario invalidation; users cannot confuse selected subset with temporal drift. Human checks demo wording, scenario switch, and provenance.",
+      "notes": "PLAN prerequisites: T013,T016,T023,T029,T030,T031. Human checkpoint(s): V7,V9. Workstream: Working core / G1, G3, G5. Verify actual evidence; display order is not a dependency graph. First working core, not complete MVP. Fixture-only evidence cannot satisfy bundled UCI acceptance.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V7",
+      "category": "manual",
+      "description": "UCI source, partitions and leakage",
+      "execution_mode": "human_only",
+      "model": null,
+      "effort": null,
+      "context_action": null,
+      "git_checkpoint": false,
+      "interactive_commands_before_prompt": [],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### V7 — UCI source, partitions and leakage",
+        "line_hint": 2283
+      },
+      "human_review": "Verify source rights/timing before training and final patient-disjoint partitions, predictions and regeneration.",
+      "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "T041",
+      "category": "primary",
+      "description": "Independently validate flagship core and analytical utility",
+      "execution_mode": "skill_id",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "context_action": "clear",
+      "git_checkpoint": true,
+      "interactive_commands_before_prompt": [
+        "/pre-clear",
+        "/model claude-haiku-5-5",
+        "/effort low",
+        "/git",
+        "/clear",
+        "/model claude-opus-5-5",
+        "/effort medium",
+        "/post-clear"
+      ],
+      "interactive_invocation": "/do T041",
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### Prompt T041 — Independently validate flagship core and analytical utility",
+        "line_hint": 1338
+      },
+      "human_review": "Working UCI core and all four §14 tasks documented with PASS/FAIL/LIMITED/NOT RUN and evidence; numerical correctness and both analytical tasks succeed, material defects corrected and retested; remaining limitations explicit. No claims of actual adoption, clinical validation or external usability. Owner independently verifies and signs off core utility evidence; T017/T019/T020 may proceed only after material defects resolved or an explicit instructor/owner-approved deviation. T034 repeats affected checks and T035/T039 reuse evidence.",
+      "notes": "PLAN prerequisites: T032,T016,T023. Human checkpoint(s): V11. Workstream: Core utility validation / §14. Verify actual evidence; display order is not a dependency graph. Technical assistance only; owner independently performs V11 and SPEC §14 walkthrough. Must precede supporting work T017–T021 and T024–T025. No external participants or invented results. Any deviation needs explicit instructor/owner approval.",
+      "requires_failure_details": false,
+      "repeatable_on_authorized_need": false,
+      "requires_explicit_optional_scope": false
+    },
+    {
+      "id": "V11",
+      "category": "manual",
+      "description": "Independent flagship utility (T041; before G4)",
+      "execution_mode": "human_only",
+      "model": null,
+      "effort": null,
+      "context_action": null,
+      "git_checkpoint": false,
+      "interactive_commands_before_prompt": [],
+      "interactive_invocation": null,
+      "source": {
+        "path": "planning/CLAUDE_PROMPTS.md",
+        "section_heading": "### V11 — Independent flagship utility (T041; before G4)",
+        "line_hint": 2224
+      },
+      "human_review": "Owner personally completes SPEC §14 U-N/U-C/U-S/U-F using bundled data, independently checked metrics and shared bins, scenario/stale-state checks, identity and fixed stress transformations, 1e-12 tolerance and rank/tie checks. Record actual aggregate evidence and outcomes, fix material defects and rerun; no external participants or clinical/adoption claims.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -682,10 +1044,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T017 — Compute complete one-variable subgroup performance",
-        "line_hint": 917
+        "line_hint": 1349
       },
       "human_review": "Every eligible labeled row in exactly one group and valid metrics retained even with warning; AUROC N/A for one class. Owner reviews subgroup table and warning thresholds.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T008,T011,T041. Human checkpoint(s): V4. Workstream: Supporting features / G4 after T041. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -710,10 +1072,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T018 — Connect selectable subgroup table/chart to UI",
-        "line_hint": 968
+        "line_hint": 1401
       },
       "human_review": "One group variable at a time; complete table, selective chart, accurate N/A and warning labels. Manual visual inspection and subgroup spot checks.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T013,T017. Human checkpoint(s): V4. Workstream: Supporting features / G4 after T041. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -732,7 +1094,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V4 — Subgroup counts/warnings",
-        "line_hint": 2251
+        "line_hint": 2228
       },
       "human_review": "Check group totals, warning OR rule and one-class behavior.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
@@ -762,10 +1124,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T019 — Implement numeric and prediction KS shift with missingness",
-        "line_hint": 1019
+        "line_hint": 1452
       },
       "human_review": "Numeric/prediction KS and summary fields exact; no silent exclusions or p-values. Owner reviews hand KS and missingness example.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T012,T041. Human checkpoint(s): V5. Workstream: Supporting features / G4 after T041. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -790,10 +1152,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T020 — Implement categorical TVD on union support",
-        "line_hint": 1070
+        "line_hint": 1504
       },
       "human_review": "Exact TVD in [0,1], no lost missing or unseen categories, full denominators. Owner checks table and hand example.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T012,T041. Human checkpoint(s): V5. Workstream: Supporting features / G4 after T041. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -818,10 +1180,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T021 — Show complete distribution comparison with descriptive plots",
-        "line_hint": 1121
+        "line_hint": 1556
       },
       "human_review": "One correct full two-cohort KS and TVD demonstration; no p-values, alerts, causal or deployment claims. Owner reviews distributions/denominators and provenance.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T013,T019,T020. Human checkpoint(s): V5. Workstream: Supporting features / G4 after T041. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -840,89 +1202,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V5 — Numeric KS/categorical TVD",
-        "line_hint": 2267
+        "line_hint": 2244
       },
       "human_review": "Check independent KS/TVD, denominators and missing levels.",
-      "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T022",
-      "category": "primary",
-      "description": "Implement stable monotone log-odds distortion",
-      "execution_mode": "skill_id",
-      "model": "claude-opus-5-5",
-      "effort": "medium",
-      "context_action": "compact_if_needed",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/context",
-        "/compact",
-        "/model claude-opus-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T022",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T022 — Implement stable monotone log-odds distortion",
-        "line_hint": 1172
-      },
-      "human_review": "Finite in-[0,1] results; identity within tolerance; endpoints exact; rank generally preserved; undefined inputs rejected. Owner reviews formula and edge cases.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T023",
-      "category": "primary",
-      "description": "Show original vs distorted evaluation comparisons",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "continue",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/model claude-sonnet-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T023",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T023 — Show original vs distorted evaluation comparisons",
-        "line_hint": 1223
-      },
-      "human_review": "Visible original/transformed table/plot and prominent artificial label; no real-drift claim. Owner approves distortion behavior and displayed caveat.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "V6",
-      "category": "manual",
-      "description": "Log-odds stress test",
-      "execution_mode": "human_only",
-      "model": null,
-      "effort": null,
-      "context_action": null,
-      "git_checkpoint": false,
-      "interactive_commands_before_prompt": [],
-      "interactive_invocation": null,
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### V6 — Log-odds stress test",
-        "line_hint": 2290
-      },
-      "human_review": "Check endpoints, identity, rank, fixed labels/reference and artificial disclosure.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -948,10 +1230,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T024 — Generate rule-based findings and unavailable reasons",
-        "line_hint": 1274
+        "line_hint": 1607
       },
       "human_review": "All findings trace to structured values/status and avoid unsupported implication. Human reads representative text for scientific appropriateness.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T008,T015,T017,T019,T020,T023. Human checkpoint(s): V8. Workstream: Supporting findings / G6. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -976,10 +1258,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T025 — Export safe aggregate rectangular CSV tables",
-        "line_hint": 1325
+        "line_hint": 1658
       },
       "human_review": "All required tables downloadable; safe CSV; complete provenance; no automatic observation export. Owner inspects exported files for privacy and CSV injection.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T015,T017,T019,T020,T023,T024. Human checkpoint(s): V8. Workstream: Supporting exports / G6. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -998,235 +1280,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V8 — Interpretation/aggregate-export safety",
-        "line_hint": 2357
+        "line_hint": 2334
       },
       "human_review": "Inspect findings, aggregate-only CSV and injection defense.",
-      "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T026",
-      "category": "primary",
-      "description": "Verify UCI canonical source, rights, and variable timing",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "clear",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/pre-clear",
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/clear",
-        "/model claude-sonnet-5-5",
-        "/effort medium",
-        "/post-clear"
-      ],
-      "interactive_invocation": "/do T026",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T026 — Verify UCI canonical source, rights, and variable timing",
-        "line_hint": 1376
-      },
-      "human_review": "Canonical source identity/digest committed and defensible; redistribution cleared before data committed; no feature timing violation knowingly included. Explicit human signoff before T027–T031 release-sensitive work.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T027",
-      "category": "primary",
-      "description": "Normalize UCI data, labels, and one-encounter-per-patient selection",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "continue",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/model claude-sonnet-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T027",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T027 — Normalize UCI data, labels, and one-encounter-per-patient selection",
-        "line_hint": 1427
-      },
-      "human_review": "All selected rows have unique patients, correct target mapping and documented missingness. Owner reviews sample source-code mapping and selection invariants.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T028",
-      "category": "primary",
-      "description": "Make disjoint outcome-stratified 60/20/20 partitions",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "continue",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/model claude-sonnet-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T028",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T028 — Make disjoint outcome-stratified 60/20/20 partitions",
-        "line_hint": 1478
-      },
-      "human_review": "No patient overlap and correct counts; explicit 60/20/20 reproducibility. Human checks patient-disjointness and stratification evidence.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T029",
-      "category": "primary",
-      "description": "Fit fixed development-only logistic pipeline and emit held-out predictions",
-      "execution_mode": "skill_id",
-      "model": "claude-opus-5-5",
-      "effort": "medium",
-      "context_action": "compact_if_needed",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/context",
-        "/compact",
-        "/model claude-opus-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T029",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T029 — Fit fixed development-only logistic pipeline and emit held-out predictions",
-        "line_hint": 1529
-      },
-      "human_review": "Two valid patient-disjoint held-out exports with synthetic IDs, correct feature set and fixed model; no retraining at app launch. Owner reviews leakage audit and model configuration.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T030",
-      "category": "primary",
-      "description": "Generate artificial 50% age-enriched comparison subset",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "continue",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/model claude-sonnet-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T030",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T030 — Generate artificial 50% age-enriched comparison subset",
-        "line_hint": 1580
-      },
-      "human_review": "Constructed cohort is a deterministic original-comparison subset; overlap and non-temporal nature documented. Human signs off constructed-shift provenance and actual group frequencies.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T031",
-      "category": "primary",
-      "description": "Freeze reproducible demo artifacts and integrity manifest",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "continue",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/model claude-sonnet-5-5",
-        "/effort medium"
-      ],
-      "interactive_invocation": "/do T031",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T031 — Freeze reproducible demo artifacts and integrity manifest",
-        "line_hint": 1631
-      },
-      "human_review": "Three CSVs and manifest replay exactly; source rights recorded; app runtime offline. Human approves provenance, source redistributability and full regeneration evidence.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "T032",
-      "category": "primary",
-      "description": "Load and label bundled demo scenarios without runtime training",
-      "execution_mode": "skill_id",
-      "model": "claude-sonnet-5-5",
-      "effort": "medium",
-      "context_action": "clear",
-      "git_checkpoint": true,
-      "interactive_commands_before_prompt": [
-        "/pre-clear",
-        "/model claude-haiku-5-5",
-        "/effort low",
-        "/git",
-        "/clear",
-        "/model claude-sonnet-5-5",
-        "/effort medium",
-        "/post-clear"
-      ],
-      "interactive_invocation": "/do T032",
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### Prompt T032 — Load and label bundled demo scenarios without runtime training",
-        "line_hint": 1682
-      },
-      "human_review": "Two demo scenarios work locally/offline; users cannot confuse selected subset with temporal drift. Human checks demo wording, scenario switch, and provenance.",
-      "notes": "",
-      "requires_failure_details": false,
-      "repeatable_on_authorized_need": false,
-      "requires_explicit_optional_scope": false
-    },
-    {
-      "id": "V7",
-      "category": "manual",
-      "description": "UCI source, partitions and leakage",
-      "execution_mode": "human_only",
-      "model": null,
-      "effort": null,
-      "context_action": null,
-      "git_checkpoint": false,
-      "interactive_commands_before_prompt": [],
-      "interactive_invocation": null,
-      "source": {
-        "path": "planning/CLAUDE_PROMPTS.md",
-        "section_heading": "### V7 — UCI source, partitions and leakage",
-        "line_hint": 2306
-      },
-      "human_review": "Verify source rights/timing before training and final patient-disjoint partitions, predictions and regeneration.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1252,10 +1308,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T033 — Integrate all six tabs and mode-dependent end-to-end journeys",
-        "line_hint": 1733
+        "line_hint": 1709
       },
       "human_review": "All mandatory advertised UI features navigable, with no crashing/unqualified outputs; no optional feature added. Owner walks through each mode and verifies tab availability and warnings.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T010,T011,T013,T016,T018,T021,T023,T024,T025,T032. Human checkpoint(s): V9. Workstream: Full integration / G6. Verify actual evidence; display order is not a dependency graph.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1283,10 +1339,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T034 — Run cross-cutting numerical, negative-path and state regression audit",
-        "line_hint": 1784
+        "line_hint": 1760
       },
       "human_review": "Test matrix satisfies all REQ-02–16 criteria, no critical numerical discrepancies, recorded manual signoff. Owner performs independent spot checks before stabilization.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T033,T041. Human checkpoint(s): V9. Workstream: Regression / G6. Verify actual evidence; display order is not a dependency graph. Repeat affected §14 checks after integration.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1305,7 +1361,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D1. End-to-end application testing — T033/T034",
-        "line_hint": 2451
+        "line_hint": 2428
       },
       "human_review": "Exercise all four journeys, invalid inputs and stale-result/session isolation.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
@@ -1327,9 +1383,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D2. Numerical regression testing — T034",
-        "line_hint": 2461
+        "line_hint": 2438
       },
-      "human_review": "Recompute Brier .225, AUROC .75, calibration, KS/TVD, stress and export cases.",
+      "human_review": "Recompute Brier .225, AUROC .75, calibration, KS/TVD, stress and export cases. Repeat affected SPEC §14 utility checks.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1355,10 +1411,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T035 — Complete method, data, privacy, and licensing documentation",
-        "line_hint": 1835
+        "line_hint": 1811
       },
       "human_review": "All required docs accurate, license present, use instructions and source provenance complete, no invented tests or credentials. Owner reads the methodology and README with fresh eyes.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T026,T031,T033. Human checkpoint(s): V9. Workstream: Documentation / G6. Verify actual evidence; display order is not a dependency graph. Reuse actual §14 utility evidence.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1383,10 +1439,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T036 — Preserve verifiable agentic-development and human-review evidence",
-        "line_hint": 1886
+        "line_hint": 1862
       },
       "human_review": "Credible evidence of agentic editing/testing and direct user review exists before recording. Owner verifies narrative is true and understands the implementation.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T001,T002 (ongoing through implementation). Human checkpoint(s): V10. Workstream: Ongoing agentic evidence / G6. Verify actual evidence; display order is not a dependency graph. Collect authentic evidence continuously from the start; complete only after owner review.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1405,7 +1461,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D4. Documentation and policy verification — T035/T036",
-        "line_hint": 2477
+        "line_hint": 2454
       },
       "human_review": "Read README, license, provenance and authentic agentic-development evidence.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
@@ -1436,10 +1492,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T037 — Reproduce in clean Python 3.11 checkout and verify full UCI regeneration",
-        "line_hint": 1937
+        "line_hint": 1913
       },
       "human_review": "Fresh clone works as documented and UCI artifacts reproduce in pinned environment, CI green, privacy scan clear. Owner performs or watches independent clean-clone run.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T003,T031,T034,T035. Human checkpoint(s): V9. Workstream: Reproducibility / G6. Verify actual evidence; display order is not a dependency graph. Clean-clone/dependency installation and external operations require authorized manual workflow where managed v1 cannot support them.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1458,7 +1514,7 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D3. Clean-environment and source reproducibility — T031/T037",
-        "line_hint": 2471
+        "line_hint": 2448
       },
       "human_review": "Fresh clone, pinned Python 3.11, offline demo and approved UCI regeneration.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
@@ -1480,9 +1536,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V9 — Full app, docs and independent reproduction",
-        "line_hint": 2380
+        "line_hint": 2357
       },
-      "human_review": "Walk through all modes and check independent fresh clone and UCI regeneration.",
+      "human_review": "Walk through all modes and check independent fresh clone and UCI regeneration. Repeat affected utility checks after integration.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1508,10 +1564,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T038 — Validate optional public deployment or documented local fallback",
-        "line_hint": 1988
+        "line_hint": 1964
       },
       "human_review": "Working URL or legitimate documented fallback consistent with instructor policy; unresolved Canvas link behavior escalated. Human verifies external access and fallback reason.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T033,T035,T037. Human checkpoint(s): V10. Workstream: Deployment or exception / G6. Verify actual evidence; display order is not a dependency graph. Deployment is outside managed v1; owner verifies actual public URL or documented local fallback.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1538,10 +1594,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T039 — Record, caption, and independently verify 5–10 minute demonstration",
-        "line_hint": 2039
+        "line_hint": 2015
       },
       "human_review": "Accessible video is 5–10 min, shows actual running software and agentic workflow plus verification limitation, not fictional features. Owner personally watches final cut and opens link incognito or U-M account.",
-      "notes": "",
+      "notes": "PLAN prerequisites: T034,T035,T036,T037,T038. Human checkpoint(s): V10. Workstream: Video / G6. Verify actual evidence; display order is not a dependency graph. Owner personally records and verifies video; reuse actual utility evidence.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1560,9 +1616,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D5. Demonstration readiness — T038/T039",
-        "line_hint": 2484
+        "line_hint": 2461
       },
-      "human_review": "Watch actual 5–10 minute video, captions, links, hosting or fallback.",
+      "human_review": "Watch actual 5–10 minute video, captions, links, hosting or fallback. Use actual T041 evidence and explain limits.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1591,10 +1647,10 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### Prompt T040 — Freeze release and verify final Canvas submission",
-        "line_hint": 2090
+        "line_hint": 2066
       },
-      "human_review": "G0–G6 accepted; links and Canvas receipt verified; no unverified test/deployment claims. Mandatory human final signoff and Canvas submission.",
-      "notes": "",
+      "human_review": "G0–G6 and §14 evidence accepted; links and Canvas receipt verified; no unverified test/deployment claims. Mandatory human final signoff and Canvas submission.",
+      "notes": "PLAN prerequisites: T034,T035,T037,T038,T039. Human checkpoint(s): V10. Workstream: Final / Dec 17 3:30 PM ET HARD. Verify actual evidence; display order is not a dependency graph. Owner personally verifies/submits final Canvas deliverables. December 17, 2026, 3:30 PM America/Detroit hard cutoff. G6 requires T041 evidence.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
       "requires_explicit_optional_scope": false
@@ -1613,9 +1669,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### V10 — Agentic coding evidence and final delivery",
-        "line_hint": 2417
+        "line_hint": 2394
       },
-      "human_review": "Verify actual development evidence, video/links and Canvas receipt.",
+      "human_review": "Verify actual development evidence, video/links and Canvas receipt. Verify actual utility evidence used in the demonstration.",
       "notes": "Human checklist, not a /do prompt. Review at every applicable task, not only this displayed milestone.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1635,9 +1691,9 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "### D6. Final grading and submission — T040",
-        "line_hint": 2490
+        "line_hint": 2467
       },
-      "human_review": "Check all required items, tested SHA, external access and actual Canvas receipt.",
+      "human_review": "Check all required items, tested SHA, external access and actual Canvas receipt. Confirm G0–G6 and §14 utility evidence.",
       "notes": "Owner checklist in §6; overlaps mapped tasks; no separate /do invocation.",
       "requires_failure_details": false,
       "repeatable_on_authorized_need": false,
@@ -1663,14 +1719,14 @@
       "source": {
         "path": "planning/CLAUDE_PROMPTS.md",
         "section_heading": "## 7. Reusable RECOVERY PROMPT (one affected task only)",
-        "line_hint": 2497
+        "line_hint": 2474
       },
       "human_review": "Reproduce exact failure, independently verify expected result and narrow patch; preserve evidence.",
-      "notes": "Paste unnumbered block with failing task ID and error.",
+      "notes": "Use exact named recovery section with failed task ID and real failure evidence; preserve v1.1 SPEC and revised prerequisites. No automatic retry or next task.",
       "requires_failure_details": true,
       "repeatable_on_authorized_need": true,
       "requires_explicit_optional_scope": false
     }
   ],
-  "approved_spec_sha256": "59d2356532bf06b9f54ca82cc6bfb3b4faaea5a188c75e1de8b39b1d5a3ae9dc"
+  "approved_spec_sha256": "d8b9c135d55ea0f399c9fee82313c993eb5b35c45b67573d02c6f10b490b0e53"
 }
