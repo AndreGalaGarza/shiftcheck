@@ -1,14 +1,14 @@
 # ShiftCheck — Implementation Specification
 
 **Project:** BIOSTAT 615, Track A — Interactive Statistical Visualization Application  
-**Status:** Approved design baseline / implementation not yet verified  
-**Prepared:** October 26, 2026  
-**MVP checkpoint:** November 23, 2026  
+**Status:** Post-checkpoint revision v1.1 / implementation not yet verified  
+**Prepared:** October 26, 2026; revised November 27, 2026  
+**Course checkpoint:** November 23, 2026 — submitted per owner; exact receipt/access and technical progress unverified  
 **Final deliverable:** December 17, 2026, 3:30 p.m. (America/Detroit)  
 **Platform:** Python 3.11, Streamlit, NumPy, pandas, SciPy, scikit-learn, Plotly, pytest, GitHub Actions  
-**Source:** User's ShiftCheck project description and 41 confirmed decisions during specification interview.
+**Source:** Original project description and 41 confirmed decisions; owner-approved November 27 post-checkpoint direction (INTERVIEW_DECISIONS.md §6). Original course requirements and newer verified instructor instructions take precedence.
 
-> **Implementation instruction:** Build only what is in the required MVP first. Implement in stages with automated verification before moving on. Do not invent requirements, present synthetic shifts as real deployment drift, claim clinical validation, or report tests as passing unless executed. Where a minor engineering detail is not specified, choose a simple documented default, test it, and do not silently broaden the project scope.
+> **Implementation instruction:** Build the flagship core first, then finish the required full MVP. Implement in stages with automated verification before moving on. Section 14 adds the independent utility evaluation and sequencing contract; no required item is removed. Do not invent requirements, present synthetic shifts as real deployment drift, claim clinical validation, or report tests as passing unless executed. Where a minor engineering detail is not specified, choose a simple documented default, test it, and do not silently broaden the project scope.
 
 ## 1. Product mission and non-goals
 
@@ -20,13 +20,13 @@ ShiftCheck is an **offline binary classification reliability-evaluation applicat
 - **Population differences:** numeric two-sample Kolmogorov–Smirnov (KS) statistics, categorical total variation distance (TVD), and descriptive comparisons.
 - **Artificial stress testing:** monotonic log-odds distortion of predictions to illustrate that ranking performance can remain stable while calibration changes.
 
-Intended audiences include biostatisticians, healthcare data scientists, ML engineers, and students. Analyses are for research, education, and offline assessment; **not for individual clinical decisions, deployment clearance, healthcare-device use, real-time inference, automated retraining, or EHR integration**.
+The primary audience is healthcare data scientists and hospital analytics researchers evaluating existing binary clinical prediction models. Their plausible practical need is to investigate probability reliability across changing patient populations and evaluation conditions, particularly when AUROC alone conceals calibration problems. SHIFTCheck offers an interactive, consistent-bin comparison and controlled probability stress test in one workflow; no unsupported claim that comparable tools do not exist is made. Secondary audiences include biostatisticians, ML engineers and students. See §14 for the two flagship use cases. Analyses are for research, education, and offline assessment; **not for individual clinical decisions, deployment clearance, healthcare-device use, real-time inference, automated retraining, or EHR integration**.
 
 **Key interpretive distinctions:** AUROC is not calibration; Brier score is not solely a calibration metric; distribution shift is not direct proof of performance failure; random held-out cohorts are not independent external or temporal validation; artificial shifts do not simulate actual clinical deployment; lack of a protected attribute in the prediction features does not establish fairness.
 
 ## 2. Scope contract
 
-### Required for MVP / final submission
+### Required for full MVP / final submission (not the first working core)
 
 1. Working single-page Streamlit app with guided setup and results tabs.
 2. Three workflows: bundled diabetes example; single labeled uploaded CSV; reference and comparison uploaded CSVs (comparison may be fully unlabeled).
@@ -42,6 +42,8 @@ Intended audiences include biostatisticians, healthcare data scientists, ML engi
 12. Independent numerical tests, invalid-input tests, reproducibility checks, **pytest**, and lightweight **GitHub Actions CI**.
 13. README, methodology, provenance, data dictionary, limitations, and a **5–10-minute recorded demonstration**.
 14. Runs locally in Python 3.11 from pinned dependencies; clear instructions for install/test/launch/regenerate.
+
+**Implementation priority:** Items 4–5 and 8, with essential items 1–3, 11–12 and privacy/state safeguards, form the first working core. Validate both use cases under §14 before implementing items 6–7 and completing items 9–10 and release. All 14 items remain required by this approved SPEC; the feedback does not waive course or proposal obligations. Omitting any required item, including subgroup/shift functionality, three workflows, required exports, documentation/testing or bundled UCI artifacts, requires explicit scope approval from the instructor and owner before claiming a revised complete final scope. The deployment exception in §13 is already documented; it is not a waiver of functionality.
 
 ### Deferred until all required acceptance gates pass
 
@@ -192,7 +194,7 @@ p* = expit(a + b * logit(p))    where b > 0
 
 Provide sliders for intercept shift `a` and positive scale `b`, default `(a=0, b=1)` (choose bounded, documented engineering ranges that keep the UI usable). Keep observed `y` and all feature values unchanged. Use numerically stable `scipy.special.expit`, `log`, and `log1p`. Treat exact probability endpoints **0 and 1** explicitly, preserving them under a strictly increasing extended-logit transformation; avoid clipping merely to compute Brier/AUROC or changing identity endpoints. A finite precision implementation may introduce ties and minor apparent AUROC differences; warn if observed instead of promising strict bitwise invariance.
 
-Display original vs distorted AUROC, Brier, and calibration plot/table, and clearly label **ARTIFICIAL PROBABILITY TRANSFORMATION**. Test identity `(0,1)` and rank preservation for distinct interior probabilities and `b>0`. If outcomes are unavailable, disable the simulation with an explanation.
+Display original vs distorted AUROC, Brier, mean predicted risk, and calibration plot/table using the same reference-derived edges (standalone: original undistorted cohort edges); do not re-bin from transformed predictions. Report deltas descriptively; a transformation can improve, worsen or leave Brier/calibration unchanged. Clearly distinguish numerical ties from true ranking changes. Clearly label **ARTIFICIAL PROBABILITY TRANSFORMATION**. Test identity `(0,1)` and rank preservation for distinct interior probabilities and `b>0`. If outcomes are unavailable, disable the simulation with an explanation.
 
 ### 5.6 Deterministic descriptions and missing metrics
 
@@ -320,19 +322,21 @@ A feature is **done** only when (1) behavior matches the input/output contract; 
 
 ## 9. Implementation phases and acceptance gates
 
+Gate IDs and contents are retained; implementation priority is G0, G1 validation slice/G2, G3, G5, completed G1 demo branch, §14 core and utility check, G4, then G6. G1 source work begins early and may close before G3/G5 if ready. Synthetic fixtures permit G2/G3/G5 development before full G1 closure; they do not replace the required UCI demo. G6 requires all original gates plus §14 utility evidence.
+
 | Gate | Required work | Acceptance before advancing |
 |---|---|---|
 | **G0 — Repository and contracts** | Python 3.11 environment, pinned dependency file, module scaffold, CI skeleton, privacy text, type/return schemas | Fresh install + imports work; test workflow starts; documented project scope |
 | **G1 — Demo preparation + validation** | UCI retrieval with pinned source verification/manual fallback, selection, partitions, fixed logistic model, three bundled CSVs, upload parsing, mapping, strict validation | Deterministic patient-unique exports; no leakage; validated synthetic fixtures; upload/invalid-input tests pass |
 | **G2 — Core performance** | Counts, prevalence, mean predicted risk, Brier, AUROC, interactive ROC | Hand examples and sklearn comparisons pass; one-class cases handled cleanly |
 | **G3 — Calibration** | Reference-defined quantile bins, two-cohort reliability diagrams and tables | Ties/endpoints/out-of-range evaluated; bin counts reconcile; coherent comparison graphics |
-| **G4 — Subgroups + distribution** | One subgroup variable, warnings, full sortable table, KS/TVD, missingness and plots | Small/unlabeled/unknown/high-cardinality edge cases pass; no significance claims |
 | **G5 — Simulation** | Interactive log-odds distortion, identity and rank tests, original-vs-transformed comparisons | Labels/reference unchanged; endpoint-safe implementation; simulation clearly marked |
+| **G4 — Subgroups + distribution** | One subgroup variable, warnings, full sortable table, KS/TVD, missingness and plots | Small/unlabeled/unknown/high-cardinality edge cases pass; no significance claims |
 | **G6 — Integration + release** | Guided tabs, invalidation, deterministic summaries, aggregate CSV export, docs, CI, presentation | All local tests + CI green; full example works; privacy/limitations visible; reproducible installation/recording |
 
-**Checkpoint — November 23, 2026:** Target G0–G2 and a functional preliminary G3: repo architecture, validated upload/demo paths, core performance metrics, initial calibration visualization, and tests. This is a **planning target**, not a guarantee that all six gates must be done by then.
+**Checkpoint — November 23, 2026 (historical):** The earlier G0–G2/preliminary G3 target was aspirational, not a course requirement. Owner reports checkpoint submitted and instructor feedback received; exact receipt, permissions and actual technical completion remain unverified. Reconcile once in T001/T004; do not repeat the checkpoint.
 
-**Final submission — December 17, 2026, 3:30 p.m.:** G0–G6 complete, tests and docs, GitHub repository, presentation, and working locally reproducible app. Defer optional enhancements if any acceptance gate remains incomplete.
+**Final submission — December 17, 2026, 3:30 p.m.:** G0–G6 complete, §14 utility evidence retained, tests and docs, GitHub repository, presentation, and working locally reproducible app. Defer optional enhancements if any acceptance gate remains incomplete.
 
 ## 10. Developer workflow and verification discipline
 
@@ -438,4 +442,31 @@ For each gate: (a) propose a brief implementation plan; (b) write code/tests in 
 | **New §13** | Add repository `LICENSE`, required agentic coding, final link submission rules, and video content/permissions | These instructor-mandated acceptance conditions were omitted or underspecified in §2, §8, and §9 |
 | **New §13** | Describe instructor's expected deployed app and explicit documented no-deployment fallback | Avoid interpreting the approved decision to make hosting optional as an exemption from the instructor's deployment/README submission policy |
 
-**Baseline preservation:** The substantive statistical architecture, non-goals, G0–G6 acceptance gates, and **confirmed decisions 1–41 are unchanged**. `SPEC_AUDIT.md` supplies compact traceability IDs without renumbering the original SPEC.
+**Historical baseline preservation:** The November 20 addendum did not change the statistical architecture, non-goals, G0–G6 gates or decisions 1–41. November 27 adds §14 and reprioritizes execution, not methods or required final scope. `SPEC_AUDIT.md` historically supplied traceability aliases; PLAN §6 reproduces them, so its absence is not a coding blocker.
+
+
+## 14. Post-checkpoint flagship core and independent utility evaluation (November 27, 2026)
+
+### 14.1 Intended analytical tasks and core acceptance
+
+- **Use case U1 — comparative calibration monitoring:** a healthcare data scientist uses the frozen readmission model's reference cohort and deliberately age-enriched evaluation cohort to investigate whether probability calibration differs. Display shared reference-derived bin boundaries, reliability plots, per-bin counts/means/events/rates, effective bin count, overall prevalence/mean risk, Brier and AUROC/ROC where defined. The original comparison remains the default; switch to constructed age enrichment explicitly. Report actual age composition/counts/prevalence from the manifest or verified aggregate calculation. Do not imply the comparison is temporal/external validation, a clinical deployment failure, a causal age effect or statistically significant change. The age cohort is a subset of the original comparison; reference and original comparison are patient-disjoint. Similar/no material observed differences are valid findings.
+- **Use case U2 — interactive probability stress testing:** on the selected labeled evaluation cohort (or standalone labeled data), manipulate intercept `a` and positive scale `b` in §5.5 while preserving labels, features, reference and original predictions. Show original and transformed Brier, AUROC, mean risk and shared-bin calibration together; identify the settings and artificial nature. Ranking and AUROC are mathematically invariant for a strictly increasing transformation in exact arithmetic; floating-point ties can change measured AUROC. Do not promise worse calibration/Brier or guarantee invariant finite-precision AUROC.
+
+**First working core milestone (not final MVP):** validated essential input modes and privacy/state controls, core metrics and ROC, U1 and U2 with their independent fixture tests, verified bundled UCI pipeline and both demo scenarios, no runtime fitting. At T032 demonstrate these paths locally; unfinished supporting tabs must be visibly not implemented, not falsely presented as successful or confused with mode-specific N/A. T041 verifies this core and completes the utility evaluation before T017–T021, T024–T025. Supporting work remains required. A blocked UCI branch allows fixture-only development but not a passed core/utility gate; do not call a synthetic substitute a UCI demonstration.
+
+### 14.2 Prespecified independent scenario-based utility evaluation
+
+The sole student owner executes the following small task set in the running app using the bundled UCI data, deterministic controls and existing synthetic tests. Claude Code may prepare and run technical checks, but the owner personally checks outputs and executes the UI tasks. No recruitment, interviews, surveys, observation of others, feedback solicitation, peer/external usability review or human-subjects study. This is technical validation and scenario-based utility evidence, not clinical validation or evidence of actual user adoption, user satisfaction, or comparative superiority over other tools.
+
+| Task | Procedure (fixed before implementation) | Acceptance and expected evidence (not results) |
+|---|---|---|
+| U-N (numerical) | Reuse §8.1 hand fixtures; on reference, original and age-enriched exports independently calculate counts, mean risk, prevalence, Brier via sklearn `brier_score_loss`, AUROC via `roc_auc_score` when defined. Independently derive 10-bin reference quantiles using NumPy and the documented boundary/tie rule, then assign rows and compute bin aggregates using direct arithmetic, not the app functions. Compare with visible values and underlying unrounded aggregates. | Counts/edges/assignments and undefined reasons reconcile; floating statistics within absolute `1e-12` (display rounded to its documented precision); discrepancies beyond tolerance investigated, not rounded away. Retain aggregate expected/observed differences, settings, test commands/results. |
+| U-C (cohort comparison) | Launch locally, choose bundled original comparison at default 10 requested bins and Run Evaluation; record reference and comparison summaries. Switch to constructed age-enriched comparison, verify old results invalidated, rerun. Inspect the same reference bins and plot/table, overall metrics and realized age composition; record one evidence-based comparison, including no clear difference if that is observed. | Both runs succeed; reference summaries/edges unchanged, bin counts equal cohort n, Brier/AUROC and calibration distinguish concepts, actual age enrichment described without assuming direction or statistical significance; cohort labels and overlap clear. Retain aggregate tables/plot screenshot and a brief observation/limitation. |
+| U-S (stress) | On the same labeled age-enriched evaluation cohort and 10 requested bins, run identity `(a,b)=(0,1)`, then fixed nonidentity `(-1,1)` and `(0,2)` separately from the original probabilities. Record original/transformed metrics/deltas, calibration, controls and warning if ties change. Independently compute transformation (direct stable log-odds/expit on original p with endpoints preserved), Brier, AUROC and bin aggregates; inspect rank/ties and unchanged reference/y/features. | Identity agrees within `1e-12`, exact endpoints fixed; nonidentity values and metrics match independent checks within `1e-12`; no order reversal, and AUROC agrees within `1e-12` when ties unchanged. If ties change, reconcile measured AUROC against independent calculation and explain; never hide discrepancy. Record actual direction of change, including improvement or no change. Retain aggregate original/transformed results, screenshots and test output. |
+| U-F (functional workflow) | Owner executes U-C/U-S as task-based checks: load and run both scenarios; switch/rerun and identify calibration difference or lack thereof; apply both stress settings, reset identity, and inspect N/A/stale states (use a tiny unlabeled fixture to confirm stress is disabled). Use existing manual smoke checks instead of a new testing system. | Each step recorded `PASS`, `FAIL`, `LIMITED`, or `NOT RUN`, with brief reason and evidence pointer. Success means app supports the analytical task with correct, understandable scenario/metric labels, not that a desired empirical result appears. Fix material defects and rerun affected tasks before claiming core validated. |
+
+Use one short evidence table in existing docs/README or test notes: task, run/commit and data-manifest hash, settings, expected/observed aggregate or evidence path, status, limitation/fix and rerun. Keep screenshots/aggregate outputs and actual test logs only as needed for README, any required final report or other course documentation, and video. No uploaded or source identifiers/row-level exports, no fabricated result, no extra study infrastructure. All outcomes initially **NOT RUN**. No performance-improvement or minimum metric-difference threshold; genuine null findings are valid. If source verification or a critical correctness defect blocks evaluation, record the blocker and resolve or explicitly seek instructor-approved scope deviation; a partial demo is not a passed gate.
+
+### 14.3 Release and change control
+
+T041 is the only new task ID; it consolidates existing V2/V3/V6/V7 checks with the owner walkthrough. Reuse evidence in T034, T035 and T039; rerun affected utility tasks after any material change and confirm the demonstrated version matches the final tested commit. Preserve all 14 §2 commitments, D1–D41, G0–G6 and COURSE-01–05. Instructor feedback recommends prioritization and clearer utility; it does not explicitly authorize deleting requirements. Only the already-deferred enhancements in §2 can be omitted without a new scope decision; hosting follows the existing §13 exception. A final report is not established as a separate mandatory deliverable by the five supplied PEPs; verify any newer rubric, use evidence for report if required, and do not invent an obligation. The owner conducts all testing independently, including signed-out/private-window URL access checks; mandatory course submission and instructor access are not external usability research.

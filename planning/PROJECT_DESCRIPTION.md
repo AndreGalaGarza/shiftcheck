@@ -1,28 +1,35 @@
 # SHIFTCheck — Project Description
 
 **BIOSTAT 615 | Fall 2026 | Track A: Interactive Statistical Web Application**  
-**Orientation document reconstructed November 20, 2026**  
-**Authority:** `SPEC.md` §§1–13 (original technical §§1–12; Stage 1 course-compliance addendum §13), the approved SHIFTCheck proposal, and the named BIOSTAT 615 course instructions. **For precise acceptance criteria, use `SPEC.md`, not this overview.**
+**Orientation document reconstructed November 20, 2026; revised November 27, 2026**  
+**Authority:** `SPEC.md` v1.1 §§1–14 (including course-compliance §13 and post-checkpoint §14), the approved SHIFTCheck proposal, and the named BIOSTAT 615 course instructions. **For precise acceptance criteria, use `SPEC.md`, not this overview.**
 
 ## 1. Project overview and motivation
 
-SHIFTCheck is an **offline, local-first statistical reliability-evaluation application** for **existing predicted probabilities** from binary classifiers. It connects several complementary views of prediction behavior that AUROC alone cannot establish: discrimination, probability prediction error, calibration, subgroup variation, and descriptive shifts in dataset composition. An artificial probability-distortion experiment illustrates why a preserved risk ranking need not imply reliable absolute probabilities.
+SHIFTCheck is an **offline, local-first statistical reliability-evaluation application** for **existing predicted probabilities** from binary clinical prediction models. Healthcare data scientists and hospital analytics researchers evaluating existing models may need to examine whether predicted risks remain reliable across changing patient populations and evaluation conditions. AUROC alone cannot reveal whether predicted probabilities match observed event frequencies. An interactive workflow that combines consistent-bin calibration comparisons with controlled probability transformations addresses this plausible practical analytical need; no claim is made that other tools lack comparable features.
 
-The demonstration centers on historical hospital readmission data for patients with diabetes. SHIFTCheck is for research, education and offline model evaluation, **not a clinical decision-support device, deployment clearance system, or new model-training platform**. The bundled demonstration is an exception: its baseline probabilities are generated in a reproducible **offline** pipeline, never trained while the app runs.
+The central demonstration uses historical hospital readmission data for patients with diabetes. SHIFTCheck is for research, education and offline evaluation, **not a clinical decision-support device, deployment clearance system, or model-training platform**. The bundled baseline model is fitted offline only, never during app execution.
 
 ## 2. Research and software objectives
 
-**Research/statistical objectives:** assess AUROC/ROC where defined, Brier score, observed prevalence, mean predicted risk, quantile-binned calibration, subgroup performance, numerical/categorical distribution differences, and a controlled artificial probability perturbation. Keep outcome-dependent inference separate from descriptive covariate drift, and avoid interpreting a metric change as proof of clinical harm or causation.
+**Flagship 1 — comparative calibration monitoring:** compare reference and evaluation cohorts using reference-derived shared bins, reliability diagrams, per-bin tables, Brier scores, prevalence, mean risk and AUROC/ROC where defined.
 
-**Software objectives:** provide three validated workflows, interactive Plotly figures and aggregate tables, explicit limitations and warnings, privacy/resource safeguards, deterministic exports, reproducible data preparation, independently checked calculations, and a documented Python application supported by pytest and GitHub Actions CI.
+**Flagship 2 — interactive probability stress testing:** apply controlled monotonic log-odds transformations to evaluation predictions and inspect original vs transformed calibration and probability-based metrics while discrimination is theoretically invariant, subject to finite precision and ties. Transformations may improve, worsen or leave performance unchanged.
+
+These form the first functioning core and central demonstration. Subgroup and distribution-shift analyses, rule-based findings and aggregate CSV exports follow after independent utility validation; all 14 full-MVP requirements and course obligations in SPEC §§2,13 remain binding. A first working core is not a complete final submission. Omission of a required functionality needs explicit instructor/owner approval, not inferred permission from feedback.
+
+**Software objectives:** preserve three validated workflows, interactive Plotly, aggregate tables, clear warnings, privacy/resource safeguards, deterministic exports, reproducible preparation, independent checks, pytest and GitHub Actions CI.
 
 ## 3. Intended users and representative use cases
 
-- **Biostatisticians and clinical researchers:** compare probability calibration, observed event rates and score behavior on internal held-out patient cohorts, including one demographic subgroup at a time.
-- **Healthcare data scientists and ML engineers:** inspect metrics from model outputs already produced elsewhere, compare a reference population with a new possibly unlabeled dataset, and identify descriptive differences worth further investigation.
-- **Students and instructors:** explore AUROC-versus-calibration through deterministic stress tests without confusing synthetic effects with observed real-world deployment drift.
+**Primary:** healthcare data scientists and hospital analytics researchers responsible for evaluating existing binary clinical prediction models. Secondary: biostatisticians, ML engineers, students and instructors.
 
-These are analysis/education uses, not claims that the app can verify clinical safety or fairness.
+1. **Cohort comparison:** a healthcare data scientist evaluates the same frozen readmission model on the reference cohort and a deliberately age-enriched evaluation cohort. Compare shared-bin reliability plots, Brier, AUROC, observed and mean predicted risks and actual cohort composition. A meaningful investigation may reveal differences or no clear differences; no directional result is required.
+2. **Probability stress testing:** on fixed labeled evaluation records, apply controlled monotonic log-odds transformations to examine how calibration and Brier can change even when AUROC stays essentially the same. Compare with identity and inspect precision/tie caveats. No guaranteed worsening.
+
+Both are controlled analytical examples, not genuine temporal or external validation, observed clinical deployment failures, causal effects, safety or fairness certification. The constructed cohort overlaps the original comparison; the frozen model is never refit on evaluation data.
+
+**Independent scenario-based utility evaluation:** the sole student owner executes the two use cases and a short task-based walkthrough using the app and bundled dataset, independently cross-checks selected metrics and bins against arithmetic or established libraries, records actual task success/limitations and retains aggregate results, screenshots and test outputs. See SPEC §14 tasks U-N/U-C/U-S/U-F (identity and fixed nonidentity `(-1,1)` and `(0,2)`, ten requested bins). All outcomes are NOT RUN at this revision. This is technical and scenario-based validation, not a human-subjects, external usability or clinical validation study, or evidence of actual adoption. No recruitment, interviews, peer feedback or other participants. Evidence supports README, final report if applicable and video.
 
 ## 4. Data sources, inputs, schemas, and assumptions
 
@@ -101,10 +108,10 @@ Deferred until all mandatory gates pass: bootstrap confidence intervals; calibra
 
 **Final — December 17, 2026, 3:30 p.m. America/Detroit:** functional Track A app, repository/README/**LICENSE**, correct attributions, documented methods/reproducibility, tests, and a **5–10-minute presentation** with actual app screen demonstration and substantive explanation of the **required agentic coding workflow and its verification**. Submit GitHub, video and deployment URLs through Canvas. App deployment is encouraged/expected; if not deployed, README must explain why and document reproducible fresh-clone local execution. Video hosting may be public/unlisted YouTube or a suitable U-M-accessible MP4. `AI_USAGE.md` is optional, as are instructor-level CI and testing enrichments; **this approved SPEC nevertheless requires pytest/CI**.
 
-Course source: `project_description.html`, `project_checkpoint.html`, `project_submission_guidelines.html`. The Nov 16 integrated plan proposes an internal functional MVP freeze by Dec 6; it is a target, **not an achieved milestone or course-imposed deadline**.
+Course source: `project_description.html`, `project_checkpoint.html`, `project_submission_guidelines.html`. The owner reports checkpoint submitted and feedback received; do not repeat it. Technical completion remains unverified. The revised PLAN targets a functioning core early, then remaining required work, preserving December 16 readiness and December 17 hard cutoff. A separate final report is not established as mandatory by the available PEPs; verify any newer course rubric.
 
 ## 14. Limitations, risks and dependencies
 
 Principal risks are UCI retrieval and SHA provenance, legal attribution/redistribution, field timing/missingness, deterministic patient-level selection, preprocessing leakage, class/event semantic mismatches, degenerate calibration bins, precision effects in log-odds transforms, unreliable small subgroups, public-upload confidentiality, Streamlit stale-state behavior, and deadline capacity. Mitigations are explicit assertions and guards, staged tests, clear warnings, manifest-based regeneration, no clinical claims and optional-feature freeze. The user's original grilling dialogue, an exact document called *Fall 2026 Final Project Minimum Viable Products*, and a confirmed Nov 17-or-newer integrated plan were not directly available for this reconstruction. Their absence does not change SPEC's recorded commitments.
 
-**Authoritative implementation reference:** complete revised `SPEC.md` (original §§1–12 plus course-compliance §13); do not promote this orientation document above it.
+**Authoritative implementation reference:** complete revised `SPEC.md` v1.1 (original §§1–12, course-compliance §13 and post-checkpoint §14); do not promote this orientation document above it.
