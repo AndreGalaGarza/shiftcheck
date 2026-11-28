@@ -7,7 +7,38 @@ SHIFTCheck: Interactive Clinical Machine Learning Reliability Monitor
 
 ## Implementation status
 
-*As of November 23, 2026:* the project skeleton is in place: pinned Python 3.11 environment, a minimal Streamlit page showing the privacy/nonclinical-use warning, the `shiftcheck/` package layout, and tested result contracts (`shiftcheck/results.py`). **No analysis features are implemented yet.** CSV upload/validation, metrics, calibration, subgroups, distribution shift, stress testing, exports, the bundled UCI demo and CI are planned in later PLAN tasks (T003–T040). This section will be updated as each task is completed.
+*Repository inventory (PLAN T001), November 27, 2026, at commit `9f0fa03413a6f344fbc8486208648c8a75a6214b` (`main`).* A project skeleton is present: exact-pinned `requirements.txt`, a minimal Streamlit page with the privacy/nonclinical-use warning, the `shiftcheck/` package, and result contracts (`shiftcheck/results.py`) with tests in `tests/test_results.py`. **No analysis features are implemented yet.** Task states below await owner review (checkpoint V0); no task is marked Done.
+
+| PLAN tasks (in execution order) | Observed state (by file inspection) |
+|---|---|
+| T001 inventory | This section; awaiting owner review |
+| T002 environment and contracts | Partial: files above plus `.streamlit/config.toml` and `.gitignore`; fresh install, imports, tests and app start not verified |
+| T003 test harness and CI | Missing: no `tests/conftest.py`, app smoke test or `.github/workflows/` (the only test file covers T002 contracts) |
+| T004 checkpoint record | Submitted per owner, instructor feedback received; receipt, Google Doc and instructor access not verified |
+| T026 UCI source, rights, timing | Missing |
+| T005 fixtures | Missing |
+| T006–T008 validation and metrics | Missing: `validation.py` holds only two limit constants (upload size is also set in the Streamlit config; row limit not enforced); `metrics.py` is a docstring stub |
+| T009–T016 UI, modes, state, calibration | Missing: `app.py` shows warnings and a development notice only |
+| T022–T023 stress testing | Missing |
+| T027–T032 UCI demo | Missing: no `scripts/` or `data/` |
+| T041 core utility validation | Not run |
+| T017–T021, T024–T025 supporting features | Missing: `exports.py` is a docstring stub |
+| T033–T034 integration and audit | Missing |
+| T035 documentation | Partial: this README only; no `LICENSE` or `docs/` |
+| T036 agentic-development evidence | Ongoing: commit history and this inventory; owner review pending |
+| T037–T040 reproduction and release | Missing |
+
+Checks observed during T001:
+
+- `git status --short --branch` (before this edit): `main...origin/main`; only untracked `TASK_STATUS.md`. `git diff` was empty. The remote was not contacted.
+- `python --version` and `python -m pytest -q`: both exit 127 (`python: command not found`) in the inspection shell, so **no tests ran**. A `.venv` configured for Python 3.11.18 exists but was not activated or executed; its installed package versions match the pins by directory name.
+- No data files are tracked; a pattern search of working-tree text files found no credentials (Git history was not scanned).
+- GitHub access settings and CI runs were not inspected.
+
+**Independent owner verification:** Python 3.11.18 was confirmed
+using `.venv/bin/python`. All 27 existing pytest tests passed
+in 0.17 seconds. The frozen SPEC SHA256 was independently
+verified and matched the approved v1.1 baseline.
 
 ## Requirements
 
