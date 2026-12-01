@@ -1,0 +1,5 @@
+id,y_true,y_prob
+1,no,0.2
+2,yes,0.7
+3,yes,0.6
+4,no,0.3

@@ -11,11 +11,18 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 APP_PATH = REPO_ROOT / "app.py"
+FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
     return REPO_ROOT
+
+
+@pytest.fixture(scope="session")
+def fixture_dir() -> Path:
+    """Directory of small synthetic CSV fixtures (see tests/fixtures/README.md)."""
+    return FIXTURE_DIR
 
 
 @pytest.fixture(scope="session")

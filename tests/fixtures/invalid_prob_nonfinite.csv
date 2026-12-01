@@ -1,0 +1,5 @@
+id,y_true,y_prob
+1,0,NaN
+2,1,Inf
+3,1,
+4,0,0.4

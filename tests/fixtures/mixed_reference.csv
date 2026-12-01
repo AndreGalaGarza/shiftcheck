@@ -1,0 +1,7 @@
+id,y_true,y_prob,age,race,gender
+1,0,0.2,45,Caucasian,Female
+2,1,0.7,,AfricanAmerican,Male
+3,1,0.6,72,,Female
+4,0,0.3,58,Other,Male
+5,0,0.1,33,Caucasian,
+6,1,0.9,80,AfricanAmerican,Female
