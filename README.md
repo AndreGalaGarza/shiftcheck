@@ -13,7 +13,7 @@ SHIFTCheck: Interactive Clinical Machine Learning Reliability Monitor
 |---|---|
 | T001 inventory | This section; awaiting owner review |
 | T002 environment and contracts | Partial: files above plus `.streamlit/config.toml` and `.gitignore`; fresh install, imports, tests and app start not verified |
-| T003 test harness and CI | Missing: no `tests/conftest.py`, app smoke test or `.github/workflows/` (the only test file covers T002 contracts) |
+| T003 test harness and CI | Added: `tests/conftest.py` (no-network guard), `tests/test_smoke.py` (import and app startup smoke), `.github/workflows/tests.yml` (push and PR). Local pass recorded below; remote CI run not yet inspected |
 | T004 checkpoint record | Submitted per owner, instructor feedback received; receipt, Google Doc and instructor access not verified |
 | T026 UCI source, rights, timing | Missing |
 | T005 fixtures | Missing |
@@ -58,6 +58,8 @@ python -m pip install -r requirements.txt
 ```bash
 python -m pytest -q
 ```
+
+Expected shape: all tests pass with a final line like `N passed in X.XXs` and no failures or errors. The suite uses small synthetic fixtures only, makes no network calls, and never downloads the UCI source. It covers the result contracts (`tests/test_results.py`) and import and Streamlit startup smoke tests (`tests/test_smoke.py`), including the startup privacy warning. GitHub Actions runs the same command on pushes and pull requests (`.github/workflows/tests.yml`, Python 3.11, pinned requirements).
 
 ## Run the app
 
