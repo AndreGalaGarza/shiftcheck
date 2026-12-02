@@ -20,19 +20,18 @@ SOURCE_METADATA = {
     "dataset": "Diabetes 130-US Hospitals for Years 1999-2008",
     "landing_page": "https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008",
     "doi": "https://doi.org/10.24432/C5230J",
-    # UNVERIFIED (recorded from recall, not inspected in this environment):
-    # owner must confirm the exact URL/filename on the official page (V7).
+    # URL verified against the official UCI download link; owner V7 remains pending.
     "archive_url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip",
     "archive_filename": "diabetes+130-us+hospitals+for+years+1999-2008.zip",
     "data_member": "diabetic_data.csv",
     "mapping_member": "IDS_mapping.csv",
-    "license": "UNVERIFIED (owner must confirm on the official UCI page before any data is committed)",
+    "license": "CC BY 4.0 (UCI page; owner V7 and derived-output review pending)",
 }
 
 # Committed expected SHA-256 of the canonical source artifact.
-# None = NOT YET RESOLVED. The owner must download the artifact manually from the
-# official page, compute the digest independently, and commit it here. Never guess.
-EXPECTED_SHA256: str | None = None
+# Downloaded from the official UCI link and hashed 2026-12-01. Independent owner
+# V7 verification remains required; never automatically replace this value.
+EXPECTED_SHA256: str | None = "f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a"
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 

@@ -1,10 +1,14 @@
 # UCI source data dictionary and discharge-timing review (T026 — DRAFT, unverified)
 
-Status: **the official dictionary was not inspected** (no network access in this
-environment). The "Timing assessment" column is a *proposed* reading from column
-names (SPEC §3.3), pending owner review against the official documentation. Exact
-original codes, missing symbols and age-interval strings below must be confirmed
-against the real file (T027 will test them); nothing here is evidence-backed yet.
+Status: **owner timing review pending.** The official UCI page and the linked
+[Strack et al. (2014) Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3996476/)
+were consulted. They describe encounter-based lab, procedure and medication counts
+and prior-year visit counts; the diagnosis count is described as diagnoses entered
+into the system, without explicitly establishing availability at discharge. The
+timing assessments below remain provisional and need owner V7 review.
+The downloaded archive contains all nine predictor columns, ten age bands from
+`[0-10)` through `[90-100)`, and `readmitted` codes `<30`, `>30`, `NO`.
+Missing-symbol handling remains to be verified.
 
 ## Outcome (SPEC §3.1)
 `readmitted`: expected codes `<30` (→ `y_true=1`), `>30` and `NO` (→ 0). Any other value
