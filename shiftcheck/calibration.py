@@ -43,6 +43,7 @@ __all__ = [
     "CalibrationEdges",
     "make_calibration_edges",
     "assign_bins",
+    "calibration_table",
 ]
 
 DEFAULT_N_BINS = 10
@@ -157,3 +158,40 @@ def assign_bins(edges: CalibrationEdges, prob: Any) -> np.ndarray:
     p = _as_probabilities(prob, "prob")
     cuts = np.asarray(edges.interior_cuts, dtype=np.float64)
     return np.searchsorted(cuts, p, side="right").astype(np.int64)
+
+
+def calibration_table(
+    edges: CalibrationEdges, y_true: Any, y_prob: Any, *,
+    cohort: str | None = None, scenario: str | None = None,
+) -> dict[str, Any]:
+    """Summarize each shared reference bin, keeping empty bins explicit.
+
+    Undefined tables and empty-bin rates use null values and reasons rather
+    than numeric sentinel values. Inputs are never filtered or modified.
+    """
+    if not isinstance(edges, CalibrationEdges):
+        raise TypeError("edges must be a CalibrationEdges instance")
+    metadata = {"cohort": cohort, "scenario": scenario, "edges": edges.to_dict()}
+    if y_true is None or y_prob is None:
+        missing = "outcomes" if y_true is None else "probabilities"
+        return {**metadata, "status": "unavailable", "reason": f"{missing} are not mapped", "n": None, "bins": []}
+    p = _as_probabilities(y_prob, "y_prob")
+    y = np.asarray(y_true)
+    if y.ndim != 1 or y.shape != p.shape or not np.isin(y, (0, 1)).all():
+        raise ValueError("outcomes must be a matching 1-D vector of 0/1 values")
+    if not p.size:
+        return {**metadata, "status": "unavailable", "reason": "no observations", "n": 0, "bins": []}
+    ids = assign_bins(edges, p)
+    rows = []
+    for bounds in edges.boundary_table():
+        selected = ids == bounds["bin"]
+        n = int(selected.sum())
+        events = int(y[selected].sum())
+        rows.append({
+            **bounds, "n": n, "events": events,
+            "mean_predicted": float(p[selected].mean()) if n else None,
+            "observed_rate": float(events / n) if n else None,
+            "status": "valid" if n else "unavailable",
+            "reason": None if n else "empty bin",
+        })
+    return {**metadata, "status": "valid", "reason": None, "n": int(p.size), "bins": rows}

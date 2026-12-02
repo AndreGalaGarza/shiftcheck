@@ -2,9 +2,10 @@
 
 Run with:  streamlit run app.py
 
-Current slice (PLAN T009): standalone labeled evaluation — CSV upload (or the
-built-in synthetic example), explicit column/label mapping, validation, and a
-deliberate "Run Evaluation" step that shows core metrics. Uploaded data and
+Current slice (PLAN T009, T011): standalone labeled evaluation and two-dataset
+(reference vs. evaluation) input — CSV upload (or the built-in synthetic
+example), explicit per-file column/label mapping, validation, and a deliberate
+run step that shows core metrics per cohort. Uploaded data and
 results live only in this browser session's ``st.session_state``; nothing is
 cached globally, logged or written to disk, and no row-level data is stored in
 the results.
@@ -20,6 +21,7 @@ from shiftcheck.plots import build_roc_figure
 from shiftcheck.validation import (
     CohortMapping,
     ValidationError,
+    check_cross_cohort,
     read_uploaded_csv,
     validate_cohort,
 )
@@ -36,11 +38,14 @@ HOSTING_NOTE = (
 
 MODES = ["Built-in demonstration", "Standalone labeled upload", "Two-dataset comparison"]
 STANDALONE = MODES[1]
+COMPARISON = MODES[2]
 
 UNLABELED = "(no outcome column — fully unlabeled)"
 SELECT = "(select…)"
 NOT_DECLARED = "(not declared)"
+NO_PROB = "(no probability column — features only)"
 RESULT_KEY = "standalone_result"
+COMPARISON_KEY = "comparison_result"
 MAX_LABEL_OPTIONS = 50
 
 # Tiny synthetic example with hand-checkable values: Brier 0.225, AUROC 0.75.
@@ -48,10 +53,16 @@ EXAMPLE_NAME = "synthetic_example.csv"
 EXAMPLE_CSV = b"id,outcome,predicted_probability\n1,0,0.1\n2,1,0.8\n3,1,0.4\n4,0,0.7\n"
 
 
-def _load_source():
+def _load_source(prefix: str = "", label: str = "Upload a CSV file", allow_example: bool = True):
     """Return ``(DataFrame, source_id)`` or ``(None, None)``; errors shown at the uploader."""
-    upload = st.file_uploader("Upload a CSV file (≤ 25 MB, ≤ 100,000 rows)", type=["csv"], key="upload")
-    use_example = st.checkbox("Use the built-in synthetic example (4 rows)", key="use_example")
+    upload = st.file_uploader(
+        f"{label} (≤ 25 MB, ≤ 100,000 rows)", type=["csv"], key=f"{prefix}upload"
+    )
+    use_example = (
+        st.checkbox("Use the built-in synthetic example (4 rows)", key="use_example")
+        if allow_example
+        else False
+    )
     if upload is not None:
         data, name = upload.getvalue(), upload.name
         if use_example:
@@ -86,37 +97,80 @@ def _pick_label(prompt: str, key: str, choices: list, placeholder: str):
     return None if picked == placeholder else choices[shown.index(picked) - 1]
 
 
-def _mapping_controls(df: pd.DataFrame) -> CohortMapping:
+def _mapping_controls(df: pd.DataFrame, prefix: str = "", role: str = "standalone"):
+    """Per-cohort mapping widgets; returns ``(CohortMapping, problem_or_None)``.
+
+    ``role``: ``standalone`` (unlabeled allowed, default choice), ``reference``
+    (must be labeled) or ``evaluation`` (labeled or *explicitly* unlabeled;
+    probabilities may be omitted only by an explicit "features only" choice).
+    Nothing is defaulted for the two-cohort roles, so no label is guessed.
+    """
     cols = list(df.columns)
-    outcome = st.selectbox("Outcome column", [UNLABELED] + cols, key="outcome_col")
-    prob = st.selectbox("Predicted-probability column", [SELECT] + cols, key="prob_col")
-    oc = None if outcome == UNLABELED else outcome
-    pc = None if prob == SELECT else prob
+    problem = None
+    if role == "standalone":
+        outcome = st.selectbox("Outcome column", [UNLABELED] + cols, key=f"{prefix}outcome_col")
+    elif role == "reference":
+        outcome = st.selectbox("Outcome column (required)", [SELECT] + cols, key=f"{prefix}outcome_col")
+    else:
+        outcome = st.selectbox(
+            "Outcome column", [SELECT, UNLABELED] + cols, key=f"{prefix}outcome_col"
+        )
+    if role == "evaluation":
+        prob = st.selectbox(
+            "Predicted-probability column", [SELECT, NO_PROB] + cols, key=f"{prefix}prob_col"
+        )
+        if outcome == SELECT:
+            problem = "Evaluation cohort: choose an outcome column or declare it fully unlabeled."
+        elif prob == SELECT:
+            problem = (
+                "Evaluation cohort: choose a predicted-probability column, or explicitly "
+                "choose 'features only' when no probabilities exist."
+            )
+        pc = None if prob in (SELECT, NO_PROB) else prob
+    else:
+        prob = st.selectbox("Predicted-probability column", [SELECT] + cols, key=f"{prefix}prob_col")
+        pc = None if prob == SELECT else prob
+        if role == "reference" and outcome == SELECT:
+            problem = "Reference cohort: an outcome column is required (the reference must be labeled)."
+    oc = None if outcome in (UNLABELED, SELECT) else outcome
     pos = neg = None
     if oc is None:
-        st.caption("Fully unlabeled: only mean predicted risk can be computed.")
+        if outcome == UNLABELED:
+            st.caption(
+                "Fully unlabeled: only mean predicted risk can be computed."
+                if role == "standalone"
+                else "Fully unlabeled: no outcome metrics are computed; outcomes are never inferred."
+            )
     elif _is_numeric_01(df[oc]):
         st.caption("Numeric 0/1 outcome: 1 is the event.")
     else:
         choices = _label_choices(df[oc])
-        pos = _pick_label("Positive-event label (required)", f"pos_{oc}", choices, SELECT)
+        pos = _pick_label("Positive-event label (required)", f"{prefix}pos_{oc}", choices, SELECT)
         neg = _pick_label(
-            "Negative label (optional)", f"neg_{oc}", choices, NOT_DECLARED
+            "Negative label (optional)", f"{prefix}neg_{oc}", choices, NOT_DECLARED
         )
-    return CohortMapping(outcome_column=oc, probability_column=pc, positive_label=pos, negative_label=neg)
+    mapping = CohortMapping(
+        outcome_column=oc, probability_column=pc, positive_label=pos, negative_label=neg
+    )
+    return mapping, problem
 
 
 def _count_text(r) -> str:
     return str(int(r.value)) if r.is_valid else r.display_text()
 
 
-def _show_results(res: dict) -> None:
+def _show_results(res: dict, title: str = "Performance") -> None:
     m, summary = res["metrics"], res["summary"]
-    st.subheader("Performance")
+    st.subheader(title)
     if summary["event_definition"]:
         st.caption(f"Event definition: {summary['event_definition']} · rows evaluated: {summary['n_rows']}")
-    else:
+    elif summary["has_probabilities"]:
         st.caption(f"Unlabeled cohort · rows evaluated: {summary['n_rows']}")
+    else:
+        st.caption(
+            f"Unlabeled cohort without probabilities · rows retained: {summary['n_rows']}. "
+            "No outcome or prediction metrics exist for this cohort."
+        )
     for w in summary["warnings"]:
         st.warning(w)
     rows = [
@@ -152,7 +206,7 @@ def _standalone() -> None:
     st.caption(f"{len(df):,} rows × {len(df.columns)} columns (first 5 rows shown, this session only)")
     st.dataframe(df.head(5), width="stretch")
 
-    mapping = _mapping_controls(df)
+    mapping, _ = _mapping_controls(df)
     cohort, error = None, None
     try:
         cohort = validate_cohort(df, mapping, cohort="Evaluation")
@@ -182,6 +236,87 @@ def _standalone() -> None:
         st.info("Inputs are valid. Click **Run Evaluation** to compute metrics.")
 
 
+def _comparison() -> None:
+    st.header("Two-dataset comparison")
+    st.caption(
+        "Each file has its own column mapping. The reference must be labeled; the "
+        "evaluation cohort may be labeled or explicitly fully unlabeled."
+    )
+    c_ref, c_ev = st.columns(2)
+    with c_ref:
+        st.subheader("Reference cohort")
+        ref_df, ref_id = _load_source("ref_", "Upload the reference CSV", allow_example=False)
+        if ref_df is not None:
+            st.caption(f"{len(ref_df):,} rows × {len(ref_df.columns)} columns")
+            ref_map, ref_problem = _mapping_controls(ref_df, "ref_", "reference")
+    with c_ev:
+        st.subheader("Evaluation cohort")
+        ev_df, ev_id = _load_source("ev_", "Upload the evaluation CSV", allow_example=False)
+        if ev_df is not None:
+            st.caption(f"{len(ev_df):,} rows × {len(ev_df.columns)} columns")
+            ev_map, ev_problem = _mapping_controls(ev_df, "ev_", "evaluation")
+
+    if ref_df is None or ev_df is None:
+        st.session_state.pop(COMPARISON_KEY, None)
+        st.info("Upload both CSV files to begin.")
+        return
+
+    same_event = st.checkbox(
+        "I confirm that both cohorts' outcomes and probabilities refer to the same "
+        "positive event (required whenever the evaluation cohort has outcomes or probabilities).",
+        key="same_event",
+    )
+
+    ref = ev = error = None
+    try:
+        if ref_problem or ev_problem:
+            raise ValidationError(ref_problem or ev_problem)
+        ref = validate_cohort(ref_df, ref_map, cohort="Reference")
+        ev = validate_cohort(
+            ev_df, ev_map, cohort="Evaluation",
+            require_probabilities=ev_map.outcome_column is not None,
+        )
+        check_cross_cohort(ref, ev, consistent_event_meaning_declared=same_event)
+    except ValidationError as exc:
+        ref = ev = None
+        error = str(exc)
+    if error:
+        st.error(error)
+
+    def _m(m):
+        return (m.outcome_column, m.probability_column, repr(m.positive_label), repr(m.negative_label))
+
+    # Any change to either file, either mapping or the event declaration drops old results.
+    sig = (ref_id, ev_id, same_event, _m(ref_map), _m(ev_map))
+    stored = st.session_state.get(COMPARISON_KEY)
+    if stored is not None and (stored["sig"] != sig or ref is None):
+        st.session_state.pop(COMPARISON_KEY, None)
+
+    if st.button("Run Comparison", type="primary", disabled=ref is None, key="run_cmp"):
+        st.session_state[COMPARISON_KEY] = {
+            "sig": sig,
+            "cohorts": [
+                {"metrics": compute_cohort_metrics(c), "summary": c.to_dict()} for c in (ref, ev)
+            ],
+        }
+
+    res = st.session_state.get(COMPARISON_KEY)
+    if res is None:
+        if ref is not None:
+            st.info("Inputs are valid. Click **Run Comparison** to compute metrics.")
+        return
+    for title, part in zip(("Reference cohort", "Evaluation cohort"), res["cohorts"]):
+        kind = "labeled" if part["summary"]["labeled"] else "unlabeled"
+        _show_results(part, f"{title} ({kind})")
+    if not res["cohorts"][1]["summary"]["labeled"]:
+        st.info(
+            "The evaluation cohort is fully unlabeled, so no outcome-dependent metrics "
+            "(prevalence, Brier, AUROC, ROC, calibration) are computed for it; missing "
+            "values are never treated as zero or as non-events. Feature-shift analysis is "
+            "not yet available in this development build."
+        )
+
+
 def main() -> None:
     st.set_page_config(page_title="SHIFTCheck", layout="wide")
     st.title("SHIFTCheck")
@@ -191,10 +326,15 @@ def main() -> None:
     st.info(HOSTING_NOTE)
 
     mode = st.radio("Mode", MODES, index=1, key="mode", horizontal=True)
+    if mode != STANDALONE:
+        st.session_state.pop(RESULT_KEY, None)
+    if mode != COMPARISON:
+        st.session_state.pop(COMPARISON_KEY, None)
     if mode == STANDALONE:
         _standalone()
+    elif mode == COMPARISON:
+        _comparison()
     else:
-        st.session_state.pop(RESULT_KEY, None)
         st.info(f"{mode} is not available yet in this development build.")
 
 

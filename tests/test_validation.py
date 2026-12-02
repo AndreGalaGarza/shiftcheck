@@ -524,3 +524,81 @@ def test_cross_cohort_unlabeled_rules(fixture_dir):
     # Reference must be labeled.
     with pytest.raises(ValidationError, match="Reference cohort must be labeled"):
         check_cross_cohort(feat, ref, consistent_event_meaning_declared=True)
+
+
+# --- T011: two-cohort modes end to end (validation -> metrics) ---------------
+# Hand arithmetic. mixed_reference: y=[0,1,1,0,0,1], p=[.2,.7,.6,.3,.1,.9]
+#   Brier = (.04+.09+.16+.09+.01+.01)/6 = .4/6; every event outscores every
+#   non-event so AUROC = 1; mean risk = 2.8/6; prevalence = .5.
+# Evaluation with independent names: y=[1,0,1,0], p=[.3,.6,.9,.2]
+#   Brier = (.49+.36+.01+.04)/4 = .225; AUROC = 3/4 (pairs: .3>.6 no, rest yes).
+
+from shiftcheck.metrics import compute_cohort_metrics  # noqa: E402
+
+
+def _ref(fixture_dir):
+    return validate_cohort(_load(fixture_dir, "mixed_reference.csv"), LABELED, cohort="Reference")
+
+
+def test_labeled_labeled_independent_mappings_all_rows_and_metrics(fixture_dir):
+    ref = _ref(fixture_dir)
+    ev_df = pd.DataFrame({"label": ["Y", "N", "Y", "N"], "risk": [0.3, 0.6, 0.9, 0.2]})
+    ev = validate_cohort(ev_df, CohortMapping("label", "risk", "Y"), cohort="Evaluation")
+    check_cross_cohort(ref, ev, consistent_event_meaning_declared=True)
+    mr, me = compute_cohort_metrics(ref), compute_cohort_metrics(ev)
+    assert mr.n.value == 6 and me.n.value == 4  # every row retained
+    assert mr.brier.cohort == "Reference" and me.brier.cohort == "Evaluation"
+    assert mr.brier.value == pytest.approx(0.4 / 6, abs=1e-12)
+    assert mr.auroc.value == pytest.approx(1.0, abs=1e-12)
+    assert mr.mean_predicted_risk.value == pytest.approx(2.8 / 6, abs=1e-12)
+    assert me.brier.value == pytest.approx(0.225, abs=1e-12)
+    assert me.auroc.value == pytest.approx(0.75, abs=1e-12)
+
+
+def test_labeled_unlabeled_with_probabilities_computes_no_outcome_metrics(fixture_dir):
+    ref = _ref(fixture_dir)
+    ev = validate_cohort(
+        pd.DataFrame({"p": [0.3, 0.4, 0.8]}), CohortMapping(None, "p"), cohort="Evaluation"
+    )
+    check_cross_cohort(ref, ev, consistent_event_meaning_declared=True)
+    me = compute_cohort_metrics(ev)
+    assert me.mean_predicted_risk.value == pytest.approx(1.5 / 3, abs=1e-12)
+    for m in (me.n, me.n_events, me.n_nonevents, me.prevalence, me.brier, me.auroc):
+        assert not m.is_valid and m.value is None and "unlabeled" in m.reason
+    assert me.roc is None
+    # Reference metrics are unaffected by the evaluation cohort.
+    assert compute_cohort_metrics(ref).brier.value == pytest.approx(0.4 / 6, abs=1e-12)
+
+
+def test_unlabeled_without_probabilities_has_only_na_never_zero(fixture_dir):
+    ref = _ref(fixture_dir)
+    ev = validate_cohort(
+        _load(fixture_dir, "unlabeled_features.csv"),
+        CohortMapping(None, None),
+        cohort="Evaluation",
+        require_probabilities=False,
+    )
+    check_cross_cohort(ref, ev, consistent_event_meaning_declared=False)
+    me = compute_cohort_metrics(ev)
+    assert ev.n_rows == 4  # rows retained
+    for m in (me.n, me.n_events, me.prevalence, me.mean_predicted_risk, me.brier, me.auroc):
+        assert m.value is None and m.reason and m.display_text().startswith("N/A — ")
+    assert "probab" in me.mean_predicted_risk.reason.lower()
+
+
+def test_labeled_evaluation_requires_probabilities_and_complete_labels(fixture_dir):
+    df = _load(fixture_dir, "invalid_label_partial.csv")
+    with pytest.raises(ValidationError, match="missing or blank label"):
+        validate_cohort(df, LABELED, cohort="Evaluation", require_probabilities=False)
+    with pytest.raises(ValidationError, match="probability column is required"):
+        validate_cohort(df, CohortMapping("y_true", None), cohort="Evaluation")
+
+
+def test_wrong_event_mapping_requires_explicit_correction():
+    ev_df = pd.DataFrame({"y": ["no", "yes", "no"], "p": [0.2, 0.7, 0.3]})
+    with pytest.raises(ValidationError, match="positive event"):
+        validate_cohort(ev_df, CohortMapping("y", "p"), cohort="Evaluation")
+    # Declaring the wrong value as positive is not guessed away; it flips the events.
+    wrong = validate_cohort(ev_df, CohortMapping("y", "p", "no"), cohort="Evaluation")
+    right = validate_cohort(ev_df, CohortMapping("y", "p", "yes"), cohort="Evaluation")
+    assert wrong.y_true.tolist() == [1, 0, 1] and right.y_true.tolist() == [0, 1, 0]
