@@ -170,3 +170,54 @@ def test_other_modes_do_not_throw(app_path):
         at.radio(key="mode").set_value(mode).run()
         assert not at.exception
         assert any("not available yet" in i.value for i in at.info)
+
+
+# --- T010: ROC chart in the end-to-end path -------------------------------------
+def _roc_charts(at):
+    return at.get("plotly_chart")
+
+
+def test_valid_labeled_example_shows_metrics_and_roc(app_path):
+    import json
+
+    at = _run_example(app_path)
+    charts = _roc_charts(at)
+    assert len(charts) == 1
+    spec = json.loads(charts[0].proto.spec)
+    roc, diag = spec["data"]
+    assert spec["layout"]["xaxis"]["title"]["text"].startswith("False positive rate")
+    assert spec["layout"]["yaxis"]["title"]["text"].startswith("True positive rate")
+    # y=[0,1,1,0], p=[.1,.8,.4,.7]: descending .8(1) .7(0) .4(1) .1(0)
+    # -> (0,0),(0,.5),(.5,.5),(.5,1),(1,1); area 0.75 = displayed AUROC.
+    assert list(zip(roc["x"], roc["y"])) == [(0, 0), (0, 0.5), (0.5, 0.5), (0.5, 1), (1, 1)]
+    assert "AUROC 0.750" in roc["name"]
+    assert diag["x"] == diag["y"] == [0, 1]
+
+
+def test_no_roc_before_run_or_after_input_change(app_path):
+    at = _new(app_path)
+    at.checkbox(key="use_example").check().run()
+    _select(at, "outcome_col", "outcome")
+    at = _select(at, "prob_col", "predicted_probability")
+    assert len(_roc_charts(at)) == 0
+    _button(at).click().run()
+    assert len(_roc_charts(at)) == 1
+    at = _select(at, "prob_col", "id")  # mapping change invalidates results
+    assert len(_roc_charts(at)) == 0
+
+
+def test_one_class_and_unlabeled_show_reason_not_chart(app_path, fixture_dir):
+    at = _new(app_path)
+    at = _upload(at, "o.csv", (fixture_dir / "one_class_negative.csv").read_bytes())
+    _select(at, "outcome_col", "y_true")
+    at = _select(at, "prob_col", "y_prob")
+    _button(at).click().run()
+    assert len(_roc_charts(at)) == 0
+    assert any("ROC curve not shown" in i.value and "one outcome class" in i.value for i in at.info)
+
+    at = _new(app_path)
+    at = _upload(at, "u.csv", (fixture_dir / "binary_labeled.csv").read_bytes())
+    at = _select(at, "prob_col", "y_prob")
+    _button(at).click().run()
+    assert len(_roc_charts(at)) == 0
+    assert any("ROC curve not shown" in i.value and "unlabeled" in i.value for i in at.info)

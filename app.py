@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 from shiftcheck.metrics import compute_cohort_metrics
+from shiftcheck.plots import build_roc_figure
 from shiftcheck.validation import (
     CohortMapping,
     ValidationError,
@@ -133,6 +134,11 @@ def _show_results(res: dict) -> None:
         "pass/fail criteria, and similar mean risk and prevalence do not by themselves "
         "imply good calibration."
     )
+    # ROC is drawn only when defined (both outcome classes); otherwise say why.
+    if m.roc is not None and m.auroc.is_valid:
+        st.plotly_chart(build_roc_figure(m.roc, m.auroc.value), width="stretch")
+    elif m.roc_reason:
+        st.info(f"ROC curve not shown: {m.roc_reason}.")
 
 
 def _standalone() -> None:

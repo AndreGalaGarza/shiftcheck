@@ -209,3 +209,49 @@ def test_unlabeled_validated_cohort(fixture_dir):
     )
     m = compute_cohort_metrics(cohort)
     assert m.brier.status is Status.UNAVAILABLE and m.roc is None
+
+
+# --- T010: ROC figure data (shiftcheck.plots) ----------------------------------
+def test_roc_figure_hand_example_axes_and_area():
+    from shiftcheck.plots import ROC_X_TITLE, ROC_Y_TITLE, build_roc_figure
+
+    y = np.array([0, 0, 1, 1])
+    p = np.array([0.1, 0.4, 0.35, 0.8])
+    m = compute_core_metrics(y, p)
+    fig = build_roc_figure(m.roc, m.auroc.value)
+    roc, diag = fig.data
+    # Hand trace (descending p: .8 pos, .4 neg, .35 pos, .1 neg): corners
+    # (0,0) -> (0,.5) -> (.5,.5) -> (.5,1) -> (1,1).
+    assert list(zip(roc.x, roc.y)) == [(0, 0), (0, 0.5), (0.5, 0.5), (0.5, 1), (1, 1)]
+    # Trapezoid area of drawn points: 0 + .25 + 0 + .5 = 0.75 = AUROC (hand) = sklearn.
+    area = float(np.trapezoid(roc.y, roc.x))
+    assert area == pytest.approx(0.75, abs=1e-12)
+    assert area == pytest.approx(roc_auc_score(y, p), abs=1e-12)
+    assert area == pytest.approx(m.auroc.value, abs=1e-12)
+    # Axes: FPR on x, TPR on y, both [0,1]; diagonal is y=x.
+    assert fig.layout.xaxis.title.text == ROC_X_TITLE and "False positive rate" in ROC_X_TITLE
+    assert fig.layout.yaxis.title.text == ROC_Y_TITLE and "True positive rate" in ROC_Y_TITLE
+    assert list(fig.layout.xaxis.range) == [0, 1] and list(fig.layout.yaxis.range) == [0, 1]
+    assert list(diag.x) == list(diag.y) == [0.0, 1.0]
+    # Hover thresholds: first point is +inf (nothing predicted positive).
+    assert roc.customdata[0].startswith("∞") and roc.customdata[1] == "0.8"
+
+
+def test_roc_figure_ties_match_sklearn_semantics():
+    from shiftcheck.plots import build_roc_figure
+
+    y = np.array([0, 1, 0, 1])
+    p = np.array([0.5, 0.5, 0.5, 0.5])  # all tied -> chance, AUROC 0.5
+    m = compute_core_metrics(y, p)
+    roc = build_roc_figure(m.roc, m.auroc.value).data[0]
+    assert list(zip(roc.x, roc.y)) == [(0, 0), (1, 1)]
+    assert float(np.trapezoid(roc.y, roc.x)) == pytest.approx(0.5, abs=1e-12)
+
+
+def test_roc_figure_refused_when_undefined():
+    from shiftcheck.plots import build_roc_figure
+
+    m = compute_core_metrics(np.array([0, 0, 0]), np.array([0.1, 0.2, 0.3]))
+    assert m.roc is None and m.auroc.status is Status.UNAVAILABLE
+    with pytest.raises(ValueError):
+        build_roc_figure(m.roc, 0.5)
