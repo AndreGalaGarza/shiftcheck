@@ -16,7 +16,7 @@ Boundary convention (explicit, used everywhere):
   probability exactly equal to a cut belongs to the bin **above** that cut.
   Every ``p`` in [0, 1] (including 0, 1 and values outside the reference's
   observed range) is assigned to exactly one bin; outer endpoints cannot be
-  double-counted because 0 and 1 are not cuts.
+  double-counted; a cut at 1 creates a final bin containing only 1.
 
 Cut selection: for ``B`` requested bins, the candidate cuts are the reference
 quantiles at ``k/B`` (``k = 1..B-1``) computed with ``numpy.quantile(...,
