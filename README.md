@@ -5,6 +5,8 @@ Final project (Track A) for
 [BIOSTAT 615](https://sph.umich.edu/research-education/courses/course.php?courseID=BIOSTAT615),
 University of Michigan.
 
+## ▶ Live application: [shiftcheck.streamlit.app](https://shiftcheck.streamlit.app/)
+
 > **For public or synthetic data only.** Do not upload identifiable, sensitive,
 > or confidential clinical records. This is a research/education tool, not a
 > clinical decision support system.
@@ -77,12 +79,13 @@ Tests use small synthetic fixtures and the committed demo files, make no network
 calls, and run in GitHub Actions on pushes and pull requests.
 
 ## Deployment
-**Not deployed.** The app is delivered as a locally run tool: it is designed for
-offline assessment, uploads should not pass through third-party hosting, and no
-public deployment has been performed or tested (Streamlit Community Cloud
-needs an interactive account sign-in). The fresh-clone instructions
-above are the supported way to run it (verified from a clean clone on
-2026-12-03, Linux/WSL, Python 3.11).
+Deployed publicly on Streamlit Community Cloud:
+<https://shiftcheck.streamlit.app/> (checked 2026-12-03: the page loaded and the
+bundled demonstration ran). Community Cloud is a third-party environment:
+uploaded files are processed there, and session storage is not guaranteed to be
+secret or deleted immediately. Upload only public or synthetic data. For offline
+use, run it locally with the fresh-clone instructions above (verified from a
+clean clone on 2026-12-03, Linux/WSL, Python 3.11).
 
 ## Layout
 ```text

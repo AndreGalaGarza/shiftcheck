@@ -14,7 +14,7 @@ numbers if the data or model changes.
 | 5:00–6:15 | Subgroups (age), Distribution Shift, Downloads | Small-group warnings and N/A AUROC; KS of predicted probability about 0.10 and age TVD about 0.15 (read exact values on screen); descriptive only; aggregate CSV only |
 | 6:15–6:45 | Two-dataset mode with fully unlabeled fixture | Shift still works; outcome metrics say N/A with a reason |
 | 6:45–8:15 | Terminal, GitHub history, CI | Agentic workflow: spec → plan → agent edits, tests, commits. One lesson in detail, e.g. CI red for 17 runs while local tests passed (hidden cached file), or the unreadable reliability axes that only a real browser showed. How I checked numbers myself: ______ |
-| 8:15–9:00 | `limitations.md` | Historical data, internal holdout, modest discrimination, no confidence intervals, no fairness or clinical claims, not deployed (or deployed URL) |
+| 8:15–9:00 | `limitations.md` | Historical data, internal holdout, modest discrimination, no confidence intervals, no fairness or clinical claims, public demo at shiftcheck.streamlit.app (third-party hosting; public or synthetic data only) |
 
 Before upload: 30-second audio test; watch the whole file; length 5–10 minutes;
 captions reviewed; no personal data, tokens or notifications visible; link opens

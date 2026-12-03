@@ -201,15 +201,13 @@ Walk all four journeys (demo, standalone, labeled comparison, unlabeled
 comparison) and read `README.md`, `methodology.md`, `limitations.md`.
 - Result: ______  Inaccurate statements found: ______  **V9** decision: ______
 
-## Step 6. Deployment (optional, 15 min limit)
-Not attempted by the agent: Streamlit Community Cloud needs your interactive
-sign-in. To try: <https://share.streamlit.io> → sign in with GitHub → create app
-→ repository `AndreGalaGarza/shiftcheck`, branch `main`, file `app.py` →
-advanced settings: Python 3.11. If it builds but never becomes reachable, the
-likely suspect (untested) is `address = "localhost"` in
-`.streamlit/config.toml`. If deployed, run the demo in a private window and
-update the README "Deployment" section. Otherwise change nothing.
-- Deployed URL or "local fallback": ______
+## Step 6. Check the public deployment (10 min)
+Live app: <https://shiftcheck.streamlit.app/> (the agent loaded it and ran the
+bundled demo on 2026-12-03; that is not your check). In a private window, run
+both demo scenarios, confirm the privacy warning, and compare a few values with
+your local run. In the Streamlit Cloud settings, confirm the app deploys
+`main` / `app.py` with Python 3.11.
+- Private-window result: ______  Branch/Python confirmed: ______
 
 ## Step 7. Video, V10 (1–2 h)
 Follow `docs/VIDEO_OUTLINE.md`.
@@ -222,8 +220,8 @@ git status --short --branch && git log -1 --format=%H && gh run list --limit 1
 ```
 - [ ] Tested and demonstrated commit equals the submitted repository state.
 - [ ] Any AI-use disclosure the course requires is included.
-- [ ] Canvas: repository URL, video URL, deployment URL (or the instructor's
-      answer for the not-deployed case).
+- [ ] Canvas: repository URL, video URL, deployment URL
+      (<https://shiftcheck.streamlit.app/>).
 - [ ] Links open signed out / with U-M access as intended.
 - Commit: ______  CI: ______  Submitted at: ______  Receipt saved at: ______
 - **V10** decision: ______
