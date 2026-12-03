@@ -26,8 +26,7 @@ constructed. The MIT license in `LICENSE` does not cover `data/`.
 model settings, cohort sizes, prevalence, age composition and file hashes.
 
 ## Predictor timing
-Prediction time is hospital discharge. The eight predictors are read from the
-UCI variable descriptions and Strack et al. (2014), Table 1, as encounter
-counts or prior-year history available by discharge. This is a documented
-assumption; **independent owner review (V7) is still pending.**
-`number_diagnoses` is excluded (see `spec-deviations.md`).
+Prediction time is hospital discharge. Official UCI variable descriptions, the
+agent's timing assessment and the `number_diagnoses` investigation are in
+[`uci-provenance-review.md`](uci-provenance-review.md). Availability at
+discharge is a documented assumption; **owner review (V7) is still pending.**
