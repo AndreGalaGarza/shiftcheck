@@ -16,6 +16,8 @@ and manifest hash (`sha256sum data/demo_manifest.json`).
 | U-S stress | On the age-enriched cohort run (a, b) = (0, 1), then (−1, 1), then (0, 2). Check identity gives zero change, AUROC unchanged unless a tie warning appears, and note the actual direction of Brier/calibration change | NOT RUN | | |
 | U-F functional | Rerun both scenarios, return to identity; change a slider and confirm results clear. In Two-dataset mode use `tests/fixtures/mixed_reference.csv` + `tests/fixtures/unlabeled_features.csv` (declare fully unlabeled, features only) and confirm stress is disabled with a reason | NOT RUN | | |
 
-Statuses: `PASS`, `FAIL`, `LIMITED`, `NOT RUN`.
+Statuses: `PASS`, `FAIL`, `LIMITED`, `NOT RUN`. Detailed steps and blank
+observation fields are in [`FINAL_STUDENT_CHECKLIST.md`](FINAL_STUDENT_CHECKLIST.md)
+(Step 4); summarize the outcomes here.
 
 Owner sign-off (name, date): _not signed_

@@ -66,6 +66,9 @@ cohort is **not** temporal drift or external validation.
   independent check of the bundled core (729 checks, tolerance 1e-12)
 - [`docs/utility-evaluation.md`](docs/utility-evaluation.md): the owner's
   personal evaluation (**not yet run**)
+- [`docs/acceptance-evidence.md`](docs/acceptance-evidence.md): automated
+  checkpoint evidence; [`docs/FINAL_STUDENT_CHECKLIST.md`](docs/FINAL_STUDENT_CHECKLIST.md):
+  owner steps (pending)
 - [`docs/spec-deviations.md`](docs/spec-deviations.md): `number_diagnoses`
   omitted; feature sequencing changed with owner authorization
 - [`docs/agentic-evidence.md`](docs/agentic-evidence.md): agentic development record
@@ -76,7 +79,8 @@ calls, and run in GitHub Actions on pushes and pull requests.
 ## Deployment
 **Not deployed.** The app is delivered as a locally run tool: it is designed for
 offline assessment, uploads should not pass through third-party hosting, and no
-public deployment has been authorized or tested. The fresh-clone instructions
+public deployment has been performed or tested (Streamlit Community Cloud
+needs an interactive account sign-in). The fresh-clone instructions
 above are the supported way to run it (verified from a clean clone on
 2026-12-03, Linux/WSL, Python 3.11).
 

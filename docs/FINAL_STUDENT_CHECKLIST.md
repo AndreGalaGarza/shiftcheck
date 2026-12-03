@@ -1,0 +1,229 @@
+# SHIFTCheck: final student checklist
+
+**Deadline: Thursday, December 17, 2026, 3:30 p.m. America/Detroit (firm).**
+Do the steps in order. Only you fill in blanks. Statuses: `PASS`, `FAIL`,
+`LIMITED`, `NOT RUN`. If anything fails, stop, have it fixed, and repeat the
+affected steps. Agent evidence (`acceptance-evidence.md`,
+`core-verification.md`, `screenshots/`) is for comparison, not a substitute.
+
+## Step 0. Set up and record identity (5 min)
+```bash
+cd /home/asgala/projects/shiftcheck
+source .venv/bin/activate
+git status --short --branch && git log -1 --format=%H && git remote -v
+sha256sum planning/SPEC.md data/demo_manifest.json
+python -m pytest -q
+gh run list --limit 1
+```
+Expect: clean `main`, SPEC hash starting `d8b9c135`, all tests passing, CI success.
+
+- Date: ______  Commit: ______  Manifest hash: ______
+- Test summary line: ______  CI result: ______
+- **V0** (repo and November 23 checkpoint). Checkpoint receipt / Doc access seen?
+  ______  (do not resubmit) Decision: ______
+
+## Step 1. Email the instructor (10 min, do first)
+Edit and send `docs/INSTRUCTOR_EMAIL.md`. A request to restore
+`number_diagnoses` changes every demo number, so repeat Steps 2–7 if it happens.
+- Sent: ______  Reply: ______  Action taken: ______
+
+## Step 2. UCI source review, V7 (30 min)
+Read `docs/uci-provenance-review.md`, open the UCI page and Strack et al. Table 1
+in your browser, then download independently:
+```bash
+d=$(mktemp -d) && curl -L -o "$d/uci.zip" "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip"
+sha256sum "$d/uci.zip"      # expect f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a
+python scripts/build_demo.py --source "$d/uci.zip" --out "$d/regen"
+for f in data/demo_*; do cmp "$f" "$d/regen/$(basename $f)" && echo "same $f"; done
+python -m pytest -q tests/test_demo_pipeline.py tests/test_demo_model.py
+```
+Also read `scripts/demo_cohort.py` and `scripts/demo_model.py`: target mapping,
+one random encounter per patient before splitting, 60/20/20, fit on development
+only, weight 3 for age 60+, half without replacement.
+
+- Your SHA-256: ______  Four files identical: ______
+- License and attribution acceptable: ______
+- Predictor timing (also fill the table in the review document): ______
+- `number_diagnoses` position: ______
+- **V7** decision: ______
+
+## Step 3. Manual app checks, V1–V6 and V8 (45–60 min)
+Launch (leave running; open <http://localhost:8501>):
+```bash
+streamlit run app.py
+```
+In a second terminal create small inputs:
+```bash
+mkdir -p /tmp/sc && python - <<'PY'
+def write(name, rows): open(f"/tmp/sc/{name}", "w").write("\n".join(rows) + "\n")
+write("v4_groups.csv", ["y_true,y_prob,g"] + [f"{i%2},{(i+1)/50},g{i%21:02d}" for i in range(42)] + ["1,0.5,"])
+write("v3_tied.csv", ["y_true,y_prob", "0,0.3", "1,0.3", "0,0.3", "1,0.3"])
+write("v5_ref.csv", ["y_true,y_prob,c,x", "0,0.2,A,0", "1,0.4,A,1", "0,0.6,A,0", "1,0.8,B,1"])
+write("v5_eval.csv", ["y_true,y_prob,c,x", "0,0.2,A,5", "1,0.4,B,6", "0,0.6,B,5", "1,0.8,B,6"])
+write("v8_formula.csv", ["y_true,y_prob,g", "0,0.1,=HYPERLINK(1)", "1,0.8,+x", "0,0.4,@y", "1,0.7,ok"])
+PY
+cp tests/fixtures/*.csv /tmp/sc/
+```
+From Windows, the folder is under `\\wsl$\<distribution>\tmp\sc`.
+"Standalone" means **Mode → Standalone labeled upload**; map **Outcome column**
+`y_true`, **Predicted-probability column** `y_prob`, then **Run Evaluation**.
+
+| Check | Do | Expect | Observed | Decision |
+|---|---|---|---|---|
+| V1 invalid | Standalone with `invalid_prob_out_of_range`, `invalid_label_partial`, `invalid_duplicate_headers` | Each rejected with counts or column name; Run unavailable | | |
+| V1 labels | `string_labels_needs_positive`; then set **Positive-event label** `yes` | Blocked until chosen; then 2 or more events as in the file | | |
+| V1 stale/session | Run `binary_labeled`, move bins slider; also open a second browser tab | Results disappear; second tab is empty | | |
+| V2 | Standalone `binary_labeled`; `auc_ties`; `one_class_negative` | Brier 0.225, AUROC 0.750 (check Brier by hand); AUROC 0.500; Brier 0.075, AUROC N/A, no ROC | | |
+| V3 | `v3_tied`; `endpoints` | 1 effective bin with warning; bins `[0,1)` n=2 and `[1,1]` n=2 | | |
+| V4 | `v4_groups`, **Subgroup variable** `g` | 22 rows incl. Unknown/Missing; n sums to 43; >20 and small-group warnings; chart filter leaves table intact; sort works | | |
+| V5 | **Two-dataset comparison**: `v5_ref` + `v5_eval`, map both, tick same-event, **Run Comparison** | Distribution Shift: KS x = 1.0000, predicted probability 0.0000, TVD c = 0.5000; no p-values | | |
+| V1/V5/V6 unlabeled | Reference `mixed_reference`; evaluation `unlabeled_features`, **fully unlabeled** and **features only** | Shift works; evaluation metrics and prediction KS N/A with reasons; stress disabled with reason | | |
+| V1 IDs | Same files, **Optional ID column** `id` on both | Counts of shared/duplicate IDs only; nothing removed | | |
+| V6 | Standalone `binary_labeled`, a = 0, b = 2, Run; Stress Testing | Original Brier 0.225; 0.2→1/17 style values by hand; AUROC unchanged; labeled ARTIFICIAL | | |
+| V8 | `v8_formula`, subgroup `g`, Run; **Downloads** → subgroup and settings CSVs; open them | Labels start with `'`; no rows, predictions or IDs; findings text makes no verdicts | | |
+
+Screenshots/CSVs kept at: ______   Limitations noticed: ______
+
+## Step 4. Your utility evaluation, V11 (30–40 min)
+You personally; no helpers, participants or feedback requests.
+
+### U-N numerical
+In the app: **Built-in demonstration** → **Artificial age-enriched comparison**
+→ bins 10, a = 0, b = 1 → **Run Evaluation** → **Downloads** →
+`overall_metrics.csv` and `calibration_bins.csv` into one empty folder. Then run
+this with `DL` set to that folder (Windows downloads are under
+`/mnt/c/Users/<you>/Downloads/...`). It uses only NumPy, pandas and
+scikit-learn, not the app's functions; read it before trusting it.
+```bash
+DL=/path/to/folder python - <<'PY'
+import glob, os
+import numpy as np, pandas as pd
+from sklearn.metrics import brier_score_loss, roc_auc_score
+load = lambda n: pd.read_csv(f"data/{n}.csv")
+ref = load("demo_reference"); s = np.sort(ref.y_prob.to_numpy()); n = len(s)
+cuts = np.unique([s[-(-(n - 1) * k // 10)] for k in range(1, 10)]); cuts = cuts[cuts > s[0]]
+print("interior cuts:", cuts.tolist())
+def summary(y, p):
+    return dict(n=len(y), n_events=int(y.sum()), prevalence=y.mean(), mean_predicted_risk=p.mean(),
+                brier=brier_score_loss(y, p), auroc=roc_auc_score(y, p))
+def bins(y, p):
+    member = (p[:, None] >= cuts).sum(1)
+    return [(int((member == i).sum()), int(y[member == i].sum()), p[member == i].mean(), y[member == i].mean())
+            for i in range(len(cuts) + 1)]
+data = {k: (d.y_true.to_numpy(), d.y_prob.to_numpy()) for k, d in
+        (("Reference", ref), ("original", load("demo_comparison_original")), ("Evaluation", load("demo_comparison_age_shift")))}
+for name, (y, p) in data.items():
+    print("\n" + name, {k: float(v) for k, v in summary(y, p).items()})
+    for i, b in enumerate(bins(y, p)): print("  bin", i, b[0], b[1], round(b[2], 6), round(b[3], 6))
+y, p = data["Evaluation"]
+for a, b in ((0, 1), (-1, 1), (0, 2)):
+    q = p.copy(); inside = (p > 0) & (p < 1)
+    q[inside] = 1 / (1 + np.exp(-(a + b * np.log(p[inside] / (1 - p[inside])))))
+    print(f"\nstress ({a},{b})", {k: float(v) for k, v in summary(y, q).items()})
+    print("  order preserved:", bool(np.all(np.diff(q[np.argsort(p, kind='stable')]) >= 0)),
+          "new ties:", len(np.unique(p)) - len(np.unique(q)), "max |q-p|:", float(np.abs(q - p).max()))
+    for i, row in enumerate(bins(y, q)): print("  bin", i, row[0], row[1], round(row[2], 6), round(row[3], 6))
+folder = os.environ.get("DL")
+if folder and glob.glob(f"{folder}/*overall_metrics.csv"):
+    m = pd.read_csv(glob.glob(f"{folder}/*overall_metrics.csv")[0])
+    c = pd.read_csv(glob.glob(f"{folder}/*calibration_bins.csv")[0])
+    worst = 0.0
+    for name in ("Reference", "Evaluation"):
+        y, p = data[name]
+        for key, value in summary(y, p).items():
+            got = m[(m.cohort == name) & (m.data_kind == "actual") & (m.metric == key)].value.item()
+            worst = max(worst, abs(got - value))
+        t = c[(c.cohort == name) & (c.data_kind == "actual")].sort_values("bin")
+        for row, (k, e, mp, rate) in zip(t.itertuples(), bins(y, p)):
+            worst = max(worst, abs(row.n - k), abs(row.events - e), abs(row.mean_predicted - mp), abs(row.observed_rate - rate))
+    print("\nlargest app-vs-independent difference:", worst, "(requirement <= 1e-12)")
+else:
+    print("\nSet DL to the download folder to compare with the app.")
+PY
+```
+Spot-check at least one bin by your own separate filter or spreadsheet. Compare
+the original comparison and the (−1,1), (0,2) results with the app too.
+
+- Largest difference: ______  Hand spot-check: ______
+- Status: ______  Notes: ______
+
+### U-C cohort comparison
+1. **Original held-out comparison**, bins 10, **Run Evaluation**. Record:
+
+| | n | events | prevalence | mean risk | Brier | AUROC | age 60+ |
+|---|---|---|---|---|---|---|---|
+| Reference | | | | | | | |
+| Original | | | | | | | |
+| Age-enriched | | | | | | | |
+
+2. Switch to the age-enriched comparison. Old results disappeared? ______
+3. **Run Evaluation**. Reference values and bin intervals unchanged? ______
+   Bin counts sum to n? ______  Overlap/artificial labels clear? ______
+4. My evidence-based comparison (no clear difference is acceptable):
+   ______
+5. Limitation: ______   Screenshot path: ______   Status: ______
+
+### U-S stress (age-enriched cohort, 10 bins)
+For each, set **Intercept shift a** and **Positive scale b**, **Run Evaluation**,
+open **Stress Testing**.
+
+| (a, b) | Brier original → artificial | AUROC original → artificial | mean risk | calibration, in my words | tie warning |
+|---|---|---|---|---|---|
+| (0, 1) | | | | | |
+| (−1, 1) | | | | | |
+| (0, 2) | | | | | |
+
+Reference unchanged: ______  Direction actually observed: ______  Status: ______
+
+### U-F functional workflow
+| Step | Status | Reason / evidence |
+|---|---|---|
+| Load and run both scenarios | | |
+| Switch, rerun, identify calibration difference or lack of it | | |
+| Both stress settings, then reset to identity | | |
+| Changing a control clears results and downloads | | |
+| Unlabeled fixture (Step 3) disables stress with a reason | | |
+
+**V11 sign-off** — name: ______  date: ______  commit: ______  manifest: ______
+Defects, fixes and reruns: ______
+
+## Step 5. Whole-app and clean-clone review, V9 (20 min)
+```bash
+d=$(mktemp -d) && git clone https://github.com/AndreGalaGarza/shiftcheck.git "$d/sc" && cd "$d/sc"
+/usr/bin/python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pytest -q && .venv/bin/streamlit run app.py
+```
+(`/usr/bin/python3.11` is deliberate: the `python3.11` shim on this machine
+could not create a virtual environment.) Stop the other app first, then return
+with `cd /home/asgala/projects/shiftcheck`.
+
+Walk all four journeys (demo, standalone, labeled comparison, unlabeled
+comparison) and read `README.md`, `methodology.md`, `limitations.md`.
+- Result: ______  Inaccurate statements found: ______  **V9** decision: ______
+
+## Step 6. Deployment (optional, 15 min limit)
+Not attempted by the agent: Streamlit Community Cloud needs your interactive
+sign-in. To try: <https://share.streamlit.io> → sign in with GitHub → create app
+→ repository `AndreGalaGarza/shiftcheck`, branch `main`, file `app.py` →
+advanced settings: Python 3.11. If it builds but never becomes reachable, the
+likely suspect (untested) is `address = "localhost"` in
+`.streamlit/config.toml`. If deployed, run the demo in a private window and
+update the README "Deployment" section. Otherwise change nothing.
+- Deployed URL or "local fallback": ______
+
+## Step 7. Video, V10 (1–2 h)
+Follow `docs/VIDEO_OUTLINE.md`.
+- URL: ______  Length: ______  Audio/captions checked: ______
+- Private-window access checked: ______
+
+## Step 8. Submit (30 min; aim for Dec 16)
+```bash
+git status --short --branch && git log -1 --format=%H && gh run list --limit 1
+```
+- [ ] Tested and demonstrated commit equals the submitted repository state.
+- [ ] Any AI-use disclosure the course requires is included.
+- [ ] Canvas: repository URL, video URL, deployment URL (or the instructor's
+      answer for the not-deployed case).
+- [ ] Links open signed out / with U-M access as intended.
+- Commit: ______  CI: ______  Submitted at: ______  Receipt saved at: ______
+- **V10** decision: ______
