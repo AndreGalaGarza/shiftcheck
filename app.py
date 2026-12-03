@@ -282,7 +282,8 @@ def _show_results(res: dict, title: str = "Performance") -> None:
     )
     # ROC is drawn only when defined (both outcome classes); otherwise say why.
     if m.roc is not None and m.auroc.is_valid:
-        st.plotly_chart(build_roc_figure(m.roc, m.auroc.value), width="stretch")
+        st.plotly_chart(build_roc_figure(m.roc, m.auroc.value), width="stretch",
+                        key=f"roc_{summary['cohort']}")
     elif m.roc_reason:
         st.info(f"ROC curve not shown: {m.roc_reason}.")
 
@@ -310,7 +311,8 @@ def _show_calibration(calibration, metrics):
         st.caption(f"Bin counts sum to {total} of {table['n']} observations; {sum(r['n'] == 0 for r in table['bins'])} empty bin(s).")
         m = metrics[table["cohort"]]
         st.caption(f"Overall mean predicted risk {m.mean_predicted_risk.display_text()} vs observed prevalence {m.prevalence.display_text()}.")
-    st.plotly_chart(build_calibration_figure(calibration["tables"]), width="stretch")
+    st.plotly_chart(build_calibration_figure(calibration["tables"]), width="stretch",
+                    key="calibration_chart")
     st.caption("Both axes share one range, zoomed to the occupied bins (not necessarily 0–1).")
     st.caption("Binning and sample size affect interpretation. Similar overall mean risk and prevalence do not establish calibration across bins.")
 
@@ -350,7 +352,8 @@ def _show_stress(stress):
                  "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin"}
                 for r in table["bins"]]
         st.dataframe(pd.DataFrame(rows).set_index("Bin"), width="stretch")
-    st.plotly_chart(build_calibration_figure(stress["tables"]), width="stretch")
+    st.plotly_chart(build_calibration_figure(stress["tables"]), width="stretch",
+                    key="stress_chart")
 
 
 def _standalone() -> None:

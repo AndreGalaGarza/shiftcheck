@@ -54,7 +54,8 @@ def show_subgroups(res) -> None:
             default=sorted(totals, key=lambda k: -totals[k])[:CHART_LEVELS], key=f"levels_{run_id}")
         if levels:
             ordered = [level for level in totals if level in levels]  # table order
-            st.plotly_chart(build_subgroup_figure(valid, ordered), width="stretch")
+            st.plotly_chart(build_subgroup_figure(valid, ordered), width="stretch",
+                            key="subgroup_chart")
 
 
 def show_shift(res) -> None:
@@ -97,10 +98,11 @@ def show_shift(res) -> None:
     name = st.selectbox("Feature to plot", list(plottable), key=f"plot_{res['settings']['run_id']}")
     item = plottable[name]
     if item["type"] == "numeric":
-        st.plotly_chart(build_histogram_figure(item), width="stretch")
+        st.plotly_chart(build_histogram_figure(item), width="stretch", key="shift_histogram")
         st.caption("Histogram aggregated into shared bins from all finite values (no sampling).")
     else:
-        st.plotly_chart(build_category_figure(item, PLOT_CATEGORIES), width="stretch")
+        st.plotly_chart(build_category_figure(item, PLOT_CATEGORIES), width="stretch",
+                        key="shift_categories")
         if len(item["categories"]) > PLOT_CATEGORIES:
             st.caption(f"Chart shows the {PLOT_CATEGORIES} largest of {len(item['categories'])} "
                        "categories; the statistic and table use all of them.")
