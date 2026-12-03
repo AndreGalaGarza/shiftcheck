@@ -40,3 +40,14 @@ Verification and failures worth showing:
   UCI download regenerated all four demo artifacts byte-identically.
 
 Owner review of all of this remains pending.
+
+## 2026-12-03 — submission preparation (Claude Code)
+
+- A review of SPEC §4.2/§6.1 and T021 found three missing required details
+  (comparison-mode previews, positive-event note, categorical missing rates).
+- The test written for them exposed a **crash**: two cohorts with identical ROC
+  figures raised a duplicate-element error. The agent had piped pytest into
+  `tail`, so the failing commit `8eb5758` was pushed anyway; fixed with explicit
+  chart keys in `ed593d8` (289 passed).
+- Added `scripts/acceptance_evidence.py` (V0–V11 automated evidence). No owner
+  inspection, evaluation, recording or submission was performed.

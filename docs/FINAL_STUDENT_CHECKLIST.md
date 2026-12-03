@@ -71,7 +71,7 @@ From Windows, the folder is under `\\wsl$\<distribution>\tmp\sc`.
 | Check | Do | Expect | Observed | Decision |
 |---|---|---|---|---|
 | V1 invalid | Standalone with `invalid_prob_out_of_range`, `invalid_label_partial`, `invalid_duplicate_headers` | Each rejected with counts or column name; Run unavailable | | |
-| V1 labels | `string_labels_needs_positive`; then set **Positive-event label** `yes` | Blocked until chosen; then 2 or more events as in the file | | |
+| V1 labels | `string_labels_needs_positive`; then set **Positive-event label** `yes` | Blocked until chosen; then 2 events, 2 non-events | | |
 | V1 stale/session | Run `binary_labeled`, move bins slider; also open a second browser tab | Results disappear; second tab is empty | | |
 | V2 | Standalone `binary_labeled`; `auc_ties`; `one_class_negative` | Brier 0.225, AUROC 0.750 (check Brier by hand); AUROC 0.500; Brier 0.075, AUROC N/A, no ROC | | |
 | V3 | `v3_tied`; `endpoints` | 1 effective bin with warning; bins `[0,1)` n=2 and `[1,1]` n=2 | | |
@@ -79,7 +79,7 @@ From Windows, the folder is under `\\wsl$\<distribution>\tmp\sc`.
 | V5 | **Two-dataset comparison**: `v5_ref` + `v5_eval`, map both, tick same-event, **Run Comparison** | Distribution Shift: KS x = 1.0000, predicted probability 0.0000, TVD c = 0.5000; no p-values | | |
 | V1/V5/V6 unlabeled | Reference `mixed_reference`; evaluation `unlabeled_features`, **fully unlabeled** and **features only** | Shift works; evaluation metrics and prediction KS N/A with reasons; stress disabled with reason | | |
 | V1 IDs | Same files, **Optional ID column** `id` on both | Counts of shared/duplicate IDs only; nothing removed | | |
-| V6 | Standalone `binary_labeled`, a = 0, b = 2, Run; Stress Testing | Original Brier 0.225; 0.2→1/17 style values by hand; AUROC unchanged; labeled ARTIFICIAL | | |
+| V6 | Standalone `binary_labeled`, a = 0, b = 2, Run; Stress Testing | Hand values: p → 1/82, 16/17, 4/13, 49/58; Brier 0.225000 → 0.299158; AUROC 0.750 unchanged; labeled ARTIFICIAL | | |
 | V8 | `v8_formula`, subgroup `g`, Run; **Downloads** → subgroup and settings CSVs; open them | Labels start with `'`; no rows, predictions or IDs; findings text makes no verdicts | | |
 
 Screenshots/CSVs kept at: ______   Limitations noticed: ______
