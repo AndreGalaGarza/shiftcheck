@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 
 from .metrics import RocCurveData
 
-__all__ = ["ROC_X_TITLE", "ROC_Y_TITLE", "build_roc_figure"]
+__all__ = ["ROC_X_TITLE", "ROC_Y_TITLE", "build_roc_figure", "build_calibration_figure"]
 
 ROC_X_TITLE = "False positive rate (1 − specificity)"
 ROC_Y_TITLE = "True positive rate (sensitivity)"
@@ -63,4 +63,32 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
         legend={"orientation": "h", "y": -0.2},
         height=480,
     )
+    return fig
+
+
+
+def build_calibration_figure(tables: list[dict]) -> go.Figure:
+    """Draw aggregate occupied-bin points with a perfect-calibration diagonal."""
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=[0.0, 1.0], y=[0.0, 1.0], mode="lines",
+                             name="Perfect calibration (y = x)",
+                             line={"dash": "dash", "color": "gray"}, hoverinfo="skip"))
+    for table in tables:
+        if table["status"] != "valid":
+            continue
+        rows = [r for r in table["bins"] if r["status"] == "valid"]
+        if not rows:
+            continue
+        fig.add_trace(go.Scatter(
+            x=[r["mean_predicted"] for r in rows], y=[r["observed_rate"] for r in rows],
+            mode="lines+markers", name=f"{table['cohort']} (n={table['n']})",
+            customdata=[[r["interval"], r["n"], r["events"]] for r in rows],
+            hovertemplate=("bin %{customdata[0]}<br>mean predicted %{x:.4f}"
+                           "<br>observed rate %{y:.4f}<br>n=%{customdata[1]}, "
+                           "events=%{customdata[2]}<extra></extra>")))
+    fig.update_layout(title="Reliability diagram (shared reference bins)",
+                      xaxis={"title": "Mean predicted probability", "range": [0, 1]},
+                      yaxis={"title": "Observed event frequency", "range": [0, 1],
+                             "scaleanchor": "x", "scaleratio": 1},
+                      legend={"orientation": "h", "y": -0.2}, height=480)
     return fig

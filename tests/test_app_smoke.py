@@ -176,7 +176,10 @@ def test_other_modes_do_not_throw(app_path):
 
 # --- T010: ROC chart in the end-to-end path -------------------------------------
 def _roc_charts(at):
-    return at.get("plotly_chart")
+    # Calibration introduces a second Plotly figure; keep ROC checks specific.
+    import json
+    return [c for c in at.get("plotly_chart")
+            if json.loads(c.proto.spec)["layout"]["xaxis"]["title"]["text"].startswith("False positive rate")]
 
 
 def test_valid_labeled_example_shows_metrics_and_roc(app_path):

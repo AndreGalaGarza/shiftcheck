@@ -16,8 +16,12 @@ import hashlib
 import pandas as pd
 import streamlit as st
 
+from shiftcheck.calibration import calibration_table, make_calibration_edges
 from shiftcheck.metrics import compute_cohort_metrics
-from shiftcheck.plots import build_roc_figure
+from shiftcheck.plots import build_roc_figure, build_calibration_figure
+from shiftcheck.session import fingerprint, current_result
+from shiftcheck.stress import stress_comparison
+from shiftcheck.shift_compat import feature_compatibility, id_overlap
 from shiftcheck.validation import (
     CohortMapping,
     ValidationError,
@@ -47,6 +51,7 @@ NO_PROB = "(no probability column — features only)"
 RESULT_KEY = "standalone_result"
 COMPARISON_KEY = "comparison_result"
 MAX_LABEL_OPTIONS = 50
+NO_ID = "(no ID column)"
 
 # Tiny synthetic example with hand-checkable values: Brier 0.225, AUROC 0.75.
 EXAMPLE_NAME = "synthetic_example.csv"
@@ -155,6 +160,61 @@ def _mapping_controls(df: pd.DataFrame, prefix: str = "", role: str = "standalon
     return mapping, problem
 
 
+def _id_control(df, prefix, mapping):
+    mapped = {mapping.outcome_column, mapping.probability_column}
+    chosen = st.selectbox("Optional ID column (summary only)",
+                          [NO_ID] + [c for c in df.columns if c not in mapped],
+                          key=f"{prefix}id_col")
+    return None if chosen == NO_ID else chosen
+
+
+def _feature_controls(ref_df, ev_df, ref_map, ev_map, ref_idc, ev_idc, source_key):
+    excluded = {c for c in (ref_map.outcome_column, ref_map.probability_column, ref_idc,
+                            ev_map.outcome_column, ev_map.probability_column, ev_idc) if c is not None}
+    st.subheader("Shift features")
+    st.caption("Only same-named compatible features are available; rename differing headers upstream. Mapped outcomes, probabilities and IDs are excluded.")
+    aliases = st.multiselect("Additional ID/outcome/prediction aliases to exclude",
+                             [c for c in ref_df.columns if c in ev_df.columns and c not in excluded],
+                             key=f"excluded_aliases_{source_key}")
+    excluded.update(aliases)
+    shared = [c for c in ref_df.columns if c in ev_df.columns and c not in excluded]
+    declarations = {}
+    for name in shared:
+        key = hashlib.sha256((source_key + name).encode()).hexdigest()
+        kind = st.selectbox(f"Type of {name}", ["auto", "numeric", "categorical"], key=f"feature_type_{key}")
+        if kind != "auto":
+            declarations[name] = kind
+    report = feature_compatibility(ref_df, ev_df, excluded=excluded, type_overrides=declarations)
+    for name, why in report["incompatible"].items():
+        st.warning(f"{name}: {why}")
+    if report["reference_only"] or report["evaluation_only"]:
+        st.caption("Some feature names occur in only one cohort; rename upstream to compare them.")
+    options = list(report["compatible"])
+    selected = st.multiselect("Features to compare", options, default=options,
+                              format_func=lambda c: f"{c} ({report['compatible'][c]})",
+                              key=f"shift_features_{source_key}")
+    return selected, declarations, report, tuple(aliases)
+
+
+def _show_id_summary(summary):
+    for label, key in (("Reference", "reference"), ("Evaluation", "evaluation")):
+        item = summary[key]
+        if item is not None:
+            st.caption(f"{label} IDs: {item['missing']:,} missing, {item['distinct']:,} distinct, {item['duplicate_rows']:,} duplicate rows; all rows retained.")
+            if item["duplicate_rows"]:
+                st.warning(f"{label} has repeated IDs; no rows were removed.")
+    if summary["shared_distinct"] is not None:
+        st.caption(f"Distinct IDs present in both files: {summary['shared_distinct']:,}.")
+        if summary["shared_distinct"]:
+            st.warning("Overlapping IDs are interpretable only if both files use the same ID scheme; no rows were removed.")
+    st.caption(summary["note"])
+
+
+def _mapping_signature(mapping):
+    return {"outcome": mapping.outcome_column, "probability": mapping.probability_column,
+            "positive": repr(mapping.positive_label), "negative": repr(mapping.negative_label)}
+
+
 def _count_text(r) -> str:
     return str(int(r.value)) if r.is_valid else r.display_text()
 
@@ -195,6 +255,65 @@ def _show_results(res: dict, title: str = "Performance") -> None:
         st.info(f"ROC curve not shown: {m.roc_reason}.")
 
 
+def _show_calibration(calibration, metrics):
+    st.subheader("Calibration")
+    edges = calibration["edges"]
+    st.caption(f"Edges from {calibration['source']}; requested bins {edges['requested_bins']}, effective bins {edges['effective_bins']}. Equal cut values enter the upper bin; the final interval includes 1.")
+    if edges["effective_bins"] < edges["requested_bins"]:
+        st.warning("Tied or repeated reference quantiles reduced the effective bin count.")
+    for table in calibration["tables"]:
+        st.markdown(f"**{table['cohort']}**")
+        if table["status"] != "valid":
+            st.info(f"Calibration unavailable: {table['reason']}.")
+            continue
+        total = sum(row["n"] for row in table["bins"])
+        if total != table["n"]:
+            st.error("Calibration bin counts do not reconcile; no diagram is shown.")
+            return
+        rows = [{"Bin": r["bin"], "Interval": r["interval"], "n": r["n"], "Events": r["events"],
+                 "Mean predicted": f"{r['mean_predicted']:.4f}" if r["n"] else "N/A — empty bin",
+                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin"}
+                for r in table["bins"]]
+        st.dataframe(pd.DataFrame(rows).set_index("Bin"), width="stretch")
+        st.caption(f"Bin counts sum to {total} of {table['n']} observations; {sum(r['n'] == 0 for r in table['bins'])} empty bin(s).")
+        m = metrics[table["cohort"]]
+        st.caption(f"Overall mean predicted risk {m.mean_predicted_risk.display_text()} vs observed prevalence {m.prevalence.display_text()}.")
+    st.plotly_chart(build_calibration_figure(calibration["tables"]), width="stretch")
+    st.caption("Binning and sample size affect interpretation. Similar overall mean risk and prevalence do not establish calibration across bins.")
+
+
+def _stress_controls(prefix, enabled):
+    st.subheader("Stress testing")
+    st.markdown("**ARTIFICIAL PROBABILITY TRANSFORMATION**")
+    st.caption("This simulated log-odds transformation is not observed temporal drift. Outcomes and the reference cohort remain unchanged.")
+    if not enabled:
+        st.info("Stress testing requires a labeled evaluation cohort with probabilities.")
+        return None
+    a = st.slider("Intercept shift a", -3.0, 3.0, 0.0, 0.1, key=f"{prefix}_a")
+    b = st.slider("Positive scale b", 0.2, 3.0, 1.0, 0.1, key=f"{prefix}_b")
+    return (a, b)
+
+
+def _show_stress(stress):
+    st.markdown("**ARTIFICIAL: original versus transformed probabilities**")
+    original, distorted = stress["original"], stress["distorted"]
+    rows = [(name, getattr(original, attr).display_text(), getattr(distorted, attr).display_text())
+            for name, attr in (("AUROC", "auroc"), ("Brier score", "brier"),
+                               ("Mean predicted risk", "mean_predicted_risk"))]
+    st.dataframe(pd.DataFrame(rows, columns=["Metric", "Original", "Artificial"]).set_index("Metric"), width="stretch")
+    if stress["auroc_changed"] or stress["ties_introduced"]:
+        st.warning("AUROC changed and/or probabilities collapsed into ties after floating-point transformation; inspect numerical precision.")
+    st.caption("Both versions use the original reference edges; distorted predictions are never used to re-bin.")
+    for table in stress["tables"]:
+        st.markdown(f"**{table['cohort']}**")
+        rows = [{"Bin": r["bin"], "Interval": r["interval"], "n": r["n"], "Events": r["events"],
+                 "Mean predicted": f"{r['mean_predicted']:.4f}" if r["n"] else "N/A — empty bin",
+                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin"}
+                for r in table["bins"]]
+        st.dataframe(pd.DataFrame(rows).set_index("Bin"), width="stretch")
+    st.plotly_chart(build_calibration_figure(stress["tables"]), width="stretch")
+
+
 def _standalone() -> None:
     st.header("Standalone labeled evaluation")
     df, source_id = _load_source()
@@ -215,23 +334,37 @@ def _standalone() -> None:
     if error:
         st.error(error)
 
-    # Any change to the data or mapping immediately discards earlier results.
-    sig = (source_id, mapping.outcome_column, mapping.probability_column,
-           repr(mapping.positive_label), repr(mapping.negative_label))
-    stored = st.session_state.get(RESULT_KEY)
-    if stored is not None and (stored["sig"] != sig or cohort is None):
-        st.session_state.pop(RESULT_KEY, None)
+    # Full content digest and all active mapping settings determine validity.
+    n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins")
+    stress_settings = _stress_controls("stress_sa", cohort is not None and cohort.labeled and cohort.has_probabilities)
+    fp = fingerprint(STANDALONE, source=source_id, mapping=_mapping_signature(mapping), n_bins=n_bins, stress=stress_settings)
+    current_result(st.session_state, RESULT_KEY, fp, valid=cohort is not None)
 
     if st.button("Run Evaluation", type="primary", disabled=cohort is None, key="run"):
+        cal = None
+        stress = None
+        if cohort.labeled and cohort.has_probabilities:
+            edges = make_calibration_edges(cohort.y_prob, n_bins)
+            cal = {"edges": edges.to_dict(), "source": "this cohort's predictions",
+                   "tables": [calibration_table(edges, cohort.y_true, cohort.y_prob, cohort="Evaluation")]}
+            stress = stress_comparison(edges, cohort.y_true, cohort.y_prob, *stress_settings, cohort="Evaluation")
         st.session_state[RESULT_KEY] = {
-            "sig": sig,
+            "fingerprint": fp,
             "metrics": compute_cohort_metrics(cohort),
             "summary": cohort.to_dict(),
+            "calibration": cal,
+            "stress": stress,
         }
 
-    res = st.session_state.get(RESULT_KEY)
+    res = current_result(st.session_state, RESULT_KEY, fp, valid=cohort is not None)
     if res is not None:
         _show_results(res)
+        if res["calibration"] is not None:
+            _show_calibration(res["calibration"], {"Evaluation": res["metrics"]})
+        else:
+            st.info("Calibration unavailable: outcomes or probabilities are not mapped.")
+        if res["stress"] is not None:
+            _show_stress(res["stress"])
     elif cohort is not None:
         st.info("Inputs are valid. Click **Run Evaluation** to compute metrics.")
 
@@ -249,12 +382,14 @@ def _comparison() -> None:
         if ref_df is not None:
             st.caption(f"{len(ref_df):,} rows × {len(ref_df.columns)} columns")
             ref_map, ref_problem = _mapping_controls(ref_df, "ref_", "reference")
+            ref_idc = _id_control(ref_df, "ref_", ref_map)
     with c_ev:
         st.subheader("Evaluation cohort")
         ev_df, ev_id = _load_source("ev_", "Upload the evaluation CSV", allow_example=False)
         if ev_df is not None:
             st.caption(f"{len(ev_df):,} rows × {len(ev_df.columns)} columns")
             ev_map, ev_problem = _mapping_controls(ev_df, "ev_", "evaluation")
+            ev_idc = _id_control(ev_df, "ev_", ev_map)
 
     if ref_df is None or ev_df is None:
         st.session_state.pop(COMPARISON_KEY, None)
@@ -283,24 +418,44 @@ def _comparison() -> None:
     if error:
         st.error(error)
 
-    def _m(m):
-        return (m.outcome_column, m.probability_column, repr(m.positive_label), repr(m.negative_label))
+    selected, declarations, report, aliases = [], {}, None, ()
+    if ref is not None:
+        selected, declarations, report, aliases = _feature_controls(
+            ref_df, ev_df, ref_map, ev_map, ref_idc, ev_idc, ref_id + ev_id)
+        if ref_idc is not None or ev_idc is not None:
+            try:
+                _show_id_summary(id_overlap(ref_df, ev_df, ref_idc, ev_idc))
+            except ValueError as exc:
+                st.error(f"ID summary unavailable: {exc}")
 
-    # Any change to either file, either mapping or the event declaration drops old results.
-    sig = (ref_id, ev_id, same_event, _m(ref_map), _m(ev_map))
-    stored = st.session_state.get(COMPARISON_KEY)
-    if stored is not None and (stored["sig"] != sig or ref is None):
-        st.session_state.pop(COMPARISON_KEY, None)
+    n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins_cmp")
+    stress_settings = _stress_controls("stress_cmp", ev is not None and ev.labeled and ev.has_probabilities)
+    # Include all active inputs and settings; future controls must be added here.
+    fp = fingerprint(COMPARISON, reference=ref_id, evaluation=ev_id,
+                     same_event=same_event, reference_mapping=_mapping_signature(ref_map),
+                     evaluation_mapping=_mapping_signature(ev_map), reference_id=ref_idc,
+                     evaluation_id=ev_idc, types=sorted(declarations.items()),
+                     features=sorted(selected), aliases=sorted(aliases), n_bins=n_bins, stress=stress_settings)
+    current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
 
     if st.button("Run Comparison", type="primary", disabled=ref is None, key="run_cmp"):
+        edges = make_calibration_edges(ref.y_prob, n_bins)
+        cal = {"edges": edges.to_dict(), "source": "reference predictions only",
+               "tables": [calibration_table(edges, ref.y_true, ref.y_prob, cohort="Reference"),
+                          calibration_table(edges, ev.y_true, ev.y_prob, cohort="Evaluation")]}
+        stress = (stress_comparison(edges, ev.y_true, ev.y_prob, *stress_settings, cohort="Evaluation")
+                  if stress_settings is not None else None)
         st.session_state[COMPARISON_KEY] = {
-            "sig": sig,
+            "fingerprint": fp,
+            "calibration": cal,
+            "stress": stress,
+            "features": {c: report["compatible"][c] for c in selected} if report else {},
             "cohorts": [
                 {"metrics": compute_cohort_metrics(c), "summary": c.to_dict()} for c in (ref, ev)
             ],
         }
 
-    res = st.session_state.get(COMPARISON_KEY)
+    res = current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
     if res is None:
         if ref is not None:
             st.info("Inputs are valid. Click **Run Comparison** to compute metrics.")
@@ -308,6 +463,10 @@ def _comparison() -> None:
     for title, part in zip(("Reference cohort", "Evaluation cohort"), res["cohorts"]):
         kind = "labeled" if part["summary"]["labeled"] else "unlabeled"
         _show_results(part, f"{title} ({kind})")
+    _show_calibration(res["calibration"], {"Reference": res["cohorts"][0]["metrics"],
+                                          "Evaluation": res["cohorts"][1]["metrics"]})
+    if res["stress"] is not None:
+        _show_stress(res["stress"])
     if not res["cohorts"][1]["summary"]["labeled"]:
         st.info(
             "The evaluation cohort is fully unlabeled, so no outcome-dependent metrics "
