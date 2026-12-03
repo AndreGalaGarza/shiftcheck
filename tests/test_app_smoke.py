@@ -168,7 +168,7 @@ def test_other_modes_do_not_throw(app_path):
     at = _new(app_path)
     at.radio(key="mode").set_value("Built-in demonstration").run()
     assert not at.exception
-    assert any("not available yet" in i.value for i in at.info)
+    assert any("Click **Run Evaluation**" in i.value for i in at.info)
     at.radio(key="mode").set_value("Two-dataset comparison").run()
     assert not at.exception
     assert any("Upload both CSV files" in i.value for i in at.info)

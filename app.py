@@ -2,13 +2,11 @@
 
 Run with:  streamlit run app.py
 
-Current slice (PLAN T009, T011): standalone labeled evaluation and two-dataset
-(reference vs. evaluation) input — CSV upload (or the built-in synthetic
-example), explicit per-file column/label mapping, validation, and a deliberate
-run step that shows core metrics per cohort. Uploaded data and
-results live only in this browser session's ``st.session_state``; nothing is
-cached globally, logged or written to disk, and no row-level data is stored in
-the results.
+Three modes (bundled demonstration, standalone labeled upload, two-dataset
+comparison) share one validation and analysis path. Uploaded data and results
+live only in this browser session's ``st.session_state``; only bundled demo
+files are cached, nothing is logged or written to disk, and no row-level data
+is stored in the results.
 """
 
 import hashlib
@@ -16,6 +14,7 @@ import hashlib
 import pandas as pd
 import streamlit as st
 
+from shiftcheck import demo
 from shiftcheck.calibration import calibration_table, make_calibration_edges
 from shiftcheck.metrics import compute_cohort_metrics
 from shiftcheck.plots import build_roc_figure, build_calibration_figure
@@ -41,6 +40,7 @@ HOSTING_NOTE = (
 )
 
 MODES = ["Built-in demonstration", "Standalone labeled upload", "Two-dataset comparison"]
+DEMO = MODES[0]
 STANDALONE = MODES[1]
 COMPARISON = MODES[2]
 
@@ -50,6 +50,11 @@ NOT_DECLARED = "(not declared)"
 NO_PROB = "(no probability column — features only)"
 RESULT_KEY = "standalone_result"
 COMPARISON_KEY = "comparison_result"
+DEMO_KEY = "demo_result"
+RESULT_KEYS = {DEMO: DEMO_KEY, "Standalone labeled upload": RESULT_KEY,
+               "Two-dataset comparison": COMPARISON_KEY}
+TABS = ["Performance", "Calibration", "Subgroups", "Distribution Shift",
+        "Stress Testing", "Downloads"]
 MAX_LABEL_OPTIONS = 50
 NO_ID = "(no ID column)"
 
@@ -297,10 +302,16 @@ def _stress_controls(prefix, enabled):
 def _show_stress(stress):
     st.markdown("**ARTIFICIAL: original versus transformed probabilities**")
     original, distorted = stress["original"], stress["distorted"]
-    rows = [(name, getattr(original, attr).display_text(), getattr(distorted, attr).display_text())
-            for name, attr in (("AUROC", "auroc"), ("Brier score", "brier"),
-                               ("Mean predicted risk", "mean_predicted_risk"))]
-    st.dataframe(pd.DataFrame(rows, columns=["Metric", "Original", "Artificial"]).set_index("Metric"), width="stretch")
+    st.caption(f"Settings: intercept shift a = {stress['a']:g}, scale b = {stress['b']:g}.")
+    rows = []
+    for name, attr in (("AUROC", "auroc"), ("Brier score", "brier"),
+                       ("Mean predicted risk", "mean_predicted_risk")):
+        before, after = getattr(original, attr), getattr(distorted, attr)
+        delta = (f"{after.value - before.value:+.6f}" if before.is_valid and after.is_valid
+                 else f"N/A — {before.reason or after.reason}")
+        rows.append((name, before.display_text(6), after.display_text(6), delta))
+    st.dataframe(pd.DataFrame(rows, columns=["Metric", "Original", "Artificial", "Change"])
+                 .set_index("Metric"), width="stretch")
     if stress["auroc_changed"] or stress["ties_introduced"]:
         st.warning("AUROC changed and/or probabilities collapsed into ties after floating-point transformation; inspect numerical precision.")
     st.caption("Both versions use the original reference edges; distorted predictions are never used to re-bin.")
@@ -358,15 +369,114 @@ def _standalone() -> None:
 
     res = current_result(st.session_state, RESULT_KEY, fp, valid=cohort is not None)
     if res is not None:
-        _show_results(res)
-        if res["calibration"] is not None:
-            _show_calibration(res["calibration"], {"Evaluation": res["metrics"]})
-        else:
-            st.info("Calibration unavailable: outcomes or probabilities are not mapped.")
-        if res["stress"] is not None:
-            _show_stress(res["stress"])
+        _show_tabs(res, [("Performance", res)], {"Evaluation": res["metrics"]})
     elif cohort is not None:
         st.info("Inputs are valid. Click **Run Evaluation** to compute metrics.")
+
+
+def _analyze_pair(ref, ev, n_bins, stress_settings) -> dict:
+    """Reference-edged analysis of two validated cohorts (no row data retained)."""
+    edges = make_calibration_edges(ref.y_prob, n_bins)
+    cal = {"edges": edges.to_dict(), "source": "reference predictions only",
+           "tables": [calibration_table(edges, ref.y_true, ref.y_prob, cohort="Reference"),
+                      calibration_table(edges, ev.y_true, ev.y_prob, cohort="Evaluation")]}
+    stress = (stress_comparison(edges, ev.y_true, ev.y_prob, *stress_settings, cohort="Evaluation")
+              if stress_settings is not None else None)
+    return {"calibration": cal, "stress": stress,
+            "cohorts": [{"metrics": compute_cohort_metrics(c), "summary": c.to_dict()}
+                        for c in (ref, ev)]}
+
+
+def _show_tabs(res, performance, metrics) -> None:
+    tabs = dict(zip(TABS, st.tabs(TABS)))
+    with tabs["Performance"]:
+        for title, part in performance:
+            _show_results(part, title)
+    with tabs["Calibration"]:
+        if res["calibration"] is not None:
+            _show_calibration(res["calibration"], metrics)
+        else:
+            st.info("Calibration unavailable: outcomes or probabilities are not mapped.")
+    for name in ("Subgroups", "Distribution Shift", "Downloads"):
+        with tabs[name]:
+            st.warning(f"{name}: not yet implemented in this build.")
+    with tabs["Stress Testing"]:
+        if res["stress"] is not None:
+            _show_stress(res["stress"])
+        else:
+            st.info("Stress testing requires a labeled evaluation cohort with probabilities.")
+
+
+def _show_pair(res) -> None:
+    performance = []
+    for title, part in zip(("Reference cohort", "Evaluation cohort"), res["cohorts"]):
+        kind = "labeled" if part["summary"]["labeled"] else "unlabeled"
+        performance.append((f"{title} ({kind})", part))
+    if not res["cohorts"][1]["summary"]["labeled"]:
+        st.info(
+            "The evaluation cohort is fully unlabeled, so no outcome-dependent metrics "
+            "(prevalence, Brier, AUROC, ROC, calibration) are computed for it; missing "
+            "values are never treated as zero or as non-events."
+        )
+    _show_tabs(res, performance, {"Reference": res["cohorts"][0]["metrics"],
+                                  "Evaluation": res["cohorts"][1]["metrics"]})
+
+
+@st.cache_data(show_spinner=False)
+def _demo_file(name: str):
+    """Cached bundled files only; uploads are never cached (SPEC §4.4)."""
+    return demo.load_file(name)
+
+
+def _demo() -> None:
+    st.header("Built-in demonstration: UCI diabetes 30-day readmission")
+    try:
+        manifest = demo.load_manifest()
+        scenario = st.radio("Comparison cohort", list(demo.SCENARIOS), key="demo_scenario")
+        ref_df, ref_id = _demo_file(demo.REFERENCE_FILE)
+        ev_df, ev_id = _demo_file(demo.SCENARIOS[scenario])
+        ref = validate_cohort(ref_df, demo.MAPPING, cohort="Reference")
+        ev = validate_cohort(ev_df, demo.MAPPING, cohort="Evaluation")
+    except (demo.DemoDataError, ValidationError) as exc:
+        st.session_state.pop(DEMO_KEY, None)
+        st.error(f"Demo unavailable: {exc}")
+        return
+    st.caption(
+        f"{demo.EVENT_NOTE} A fixed logistic model was fitted offline on separate development "
+        "patients; the app never trains. Reference and original comparison are patient-disjoint "
+        "internal holdouts, not external or temporal validation. Source: UCI Diabetes 130-US "
+        "Hospitals 1999–2008 (doi:10.24432/C5230J, CC BY 4.0)."
+    )
+    info = manifest["cohorts"][demo.SCENARIOS[scenario]]
+    base = manifest["cohorts"][demo.REFERENCE_FILE]
+    original = manifest["cohorts"][demo.SCENARIOS[demo.ORIGINAL]]
+    st.caption(
+        f"Selected comparison: n = {info['n']:,}, age 60+ {info['age_60_plus_fraction']:.1%}, "
+        f"unknown age {info['age_unknown']:,}, event prevalence {info['prevalence']:.2%}. "
+        f"Reference: n = {base['n']:,}, age 60+ {base['age_60_plus_fraction']:.1%}, "
+        f"prevalence {base['prevalence']:.2%}."
+    )
+    if scenario == demo.AGE_SHIFT:
+        st.warning(
+            "**ARTIFICIAL COHORT.** Half of the original comparison, sampled without "
+            "replacement with weight 3 for age 60+ (outcomes not used). It overlaps the "
+            f"original comparison (age 60+ there: {original['age_60_plus_fraction']:.1%}). "
+            "This is a constructed selection shift, not temporal drift or external validation."
+        )
+    n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins_demo")
+    stress_settings = _stress_controls("stress_demo", True)
+    fp = fingerprint(DEMO, scenario=scenario, reference=ref_id, evaluation=ev_id,
+                     n_bins=n_bins, stress=stress_settings)
+    current_result(st.session_state, DEMO_KEY, fp, valid=True)
+    if st.button("Run Evaluation", type="primary", key="run_demo"):
+        st.session_state[DEMO_KEY] = {"fingerprint": fp, "scenario": scenario,
+                                      **_analyze_pair(ref, ev, n_bins, stress_settings)}
+    res = current_result(st.session_state, DEMO_KEY, fp, valid=True)
+    if res is None:
+        st.info("Click **Run Evaluation** to compute results for the selected cohort.")
+        return
+    st.caption(f"Results for: {res['scenario']}")
+    _show_pair(res)
 
 
 def _comparison() -> None:
@@ -439,20 +549,10 @@ def _comparison() -> None:
     current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
 
     if st.button("Run Comparison", type="primary", disabled=ref is None, key="run_cmp"):
-        edges = make_calibration_edges(ref.y_prob, n_bins)
-        cal = {"edges": edges.to_dict(), "source": "reference predictions only",
-               "tables": [calibration_table(edges, ref.y_true, ref.y_prob, cohort="Reference"),
-                          calibration_table(edges, ev.y_true, ev.y_prob, cohort="Evaluation")]}
-        stress = (stress_comparison(edges, ev.y_true, ev.y_prob, *stress_settings, cohort="Evaluation")
-                  if stress_settings is not None else None)
         st.session_state[COMPARISON_KEY] = {
             "fingerprint": fp,
-            "calibration": cal,
-            "stress": stress,
             "features": {c: report["compatible"][c] for c in selected} if report else {},
-            "cohorts": [
-                {"metrics": compute_cohort_metrics(c), "summary": c.to_dict()} for c in (ref, ev)
-            ],
+            **_analyze_pair(ref, ev, n_bins, stress_settings),
         }
 
     res = current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
@@ -460,20 +560,7 @@ def _comparison() -> None:
         if ref is not None:
             st.info("Inputs are valid. Click **Run Comparison** to compute metrics.")
         return
-    for title, part in zip(("Reference cohort", "Evaluation cohort"), res["cohorts"]):
-        kind = "labeled" if part["summary"]["labeled"] else "unlabeled"
-        _show_results(part, f"{title} ({kind})")
-    _show_calibration(res["calibration"], {"Reference": res["cohorts"][0]["metrics"],
-                                          "Evaluation": res["cohorts"][1]["metrics"]})
-    if res["stress"] is not None:
-        _show_stress(res["stress"])
-    if not res["cohorts"][1]["summary"]["labeled"]:
-        st.info(
-            "The evaluation cohort is fully unlabeled, so no outcome-dependent metrics "
-            "(prevalence, Brier, AUROC, ROC, calibration) are computed for it; missing "
-            "values are never treated as zero or as non-events. Feature-shift analysis is "
-            "not yet available in this development build."
-        )
+    _show_pair(res)
 
 
 def main() -> None:
@@ -485,16 +572,10 @@ def main() -> None:
     st.info(HOSTING_NOTE)
 
     mode = st.radio("Mode", MODES, index=1, key="mode", horizontal=True)
-    if mode != STANDALONE:
-        st.session_state.pop(RESULT_KEY, None)
-    if mode != COMPARISON:
-        st.session_state.pop(COMPARISON_KEY, None)
-    if mode == STANDALONE:
-        _standalone()
-    elif mode == COMPARISON:
-        _comparison()
-    else:
-        st.info(f"{mode} is not available yet in this development build.")
+    for name, key in RESULT_KEYS.items():
+        if name != mode:
+            st.session_state.pop(key, None)
+    {DEMO: _demo, STANDALONE: _standalone, COMPARISON: _comparison}[mode]()
 
 
 main()
