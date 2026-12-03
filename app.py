@@ -15,12 +15,12 @@ import pandas as pd
 import streamlit as st
 
 from shiftcheck import demo
-from shiftcheck.calibration import calibration_table, make_calibration_edges
-from shiftcheck.metrics import compute_cohort_metrics
+from shiftcheck import __version__
+from shiftcheck.analysis import analyze, run_metadata
 from shiftcheck.plots import build_roc_figure, build_calibration_figure
 from shiftcheck.session import fingerprint, current_result
-from shiftcheck.stress import stress_comparison
 from shiftcheck.shift_compat import feature_compatibility, id_overlap
+from ui_tabs import show_downloads, show_shift, show_subgroups
 from shiftcheck.validation import (
     CohortMapping,
     ValidationError,
@@ -57,6 +57,7 @@ TABS = ["Performance", "Calibration", "Subgroups", "Distribution Shift",
         "Stress Testing", "Downloads"]
 MAX_LABEL_OPTIONS = 50
 NO_ID = "(no ID column)"
+NO_SUBGROUP = "(none)"
 
 # Tiny synthetic example with hand-checkable values: Brier 0.225, AUROC 0.75.
 EXAMPLE_NAME = "synthetic_example.csv"
@@ -215,6 +216,25 @@ def _show_id_summary(summary):
     st.caption(summary["note"])
 
 
+def _subgroup_control(frames, excluded, key, options=None, default=0):
+    """Choose at most one subgroup variable; numeric codes need explicit consent."""
+    if options is None:
+        options = [c for c in frames[0].columns
+                   if c not in excluded and all(c in f.columns for f in frames)]
+    chosen = st.selectbox("Subgroup variable (one categorical column)", [NO_SUBGROUP] + list(options),
+                          index=default, key=key)
+    if chosen == NO_SUBGROUP:
+        return None
+    numeric = any(pd.api.types.is_numeric_dtype(f[chosen]) and not pd.api.types.is_bool_dtype(f[chosen])
+                  for f in frames)
+    if numeric and not st.checkbox(
+            f"Treat numeric column {chosen} as categorical codes (never binned automatically)",
+            key=f"{key}_numeric_{chosen}"):
+        st.info("Subgroup analysis is off until the numeric column is declared categorical.")
+        return None
+    return chosen
+
+
 def _mapping_signature(mapping):
     return {"outcome": mapping.outcome_column, "probability": mapping.probability_column,
             "positive": repr(mapping.positive_label), "negative": repr(mapping.negative_label)}
@@ -337,6 +357,7 @@ def _standalone() -> None:
     st.dataframe(df.head(5), width="stretch")
 
     mapping, _ = _mapping_controls(df)
+    idc = _id_control(df, "", mapping)
     cohort, error = None, None
     try:
         cohort = validate_cohort(df, mapping, cohort="Evaluation")
@@ -344,82 +365,74 @@ def _standalone() -> None:
         error = str(exc)
     if error:
         st.error(error)
+    if idc is not None:
+        try:
+            _show_id_summary(id_overlap(df, df, None, idc))
+        except ValueError as exc:
+            st.error(f"ID summary unavailable: {exc}")
 
+    subgroup = None
+    if cohort is not None and cohort.labeled:
+        subgroup = _subgroup_control(
+            [df], {mapping.outcome_column, mapping.probability_column, idc}, f"subgroup_{source_id}")
     # Full content digest and all active mapping settings determine validity.
     n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins")
     stress_settings = _stress_controls("stress_sa", cohort is not None and cohort.labeled and cohort.has_probabilities)
-    fp = fingerprint(STANDALONE, source=source_id, mapping=_mapping_signature(mapping), n_bins=n_bins, stress=stress_settings)
+    fp = fingerprint(STANDALONE, source=source_id, mapping=_mapping_signature(mapping), id_column=idc,
+                     subgroup=subgroup, n_bins=n_bins, stress=stress_settings)
     current_result(st.session_state, RESULT_KEY, fp, valid=cohort is not None)
 
     if st.button("Run Evaluation", type="primary", disabled=cohort is None, key="run"):
-        cal = None
-        stress = None
-        if cohort.labeled and cohort.has_probabilities:
-            edges = make_calibration_edges(cohort.y_prob, n_bins)
-            cal = {"edges": edges.to_dict(), "source": "this cohort's predictions",
-                   "tables": [calibration_table(edges, cohort.y_true, cohort.y_prob, cohort="Evaluation")]}
-            stress = stress_comparison(edges, cohort.y_true, cohort.y_prob, *stress_settings, cohort="Evaluation")
-        st.session_state[RESULT_KEY] = {
-            "fingerprint": fp,
-            "metrics": compute_cohort_metrics(cohort),
-            "summary": cohort.to_dict(),
-            "calibration": cal,
-            "stress": stress,
-        }
+        result = analyze(None, cohort, n_bins=n_bins, stress=stress_settings, subgroup=subgroup)
+        result["settings"] = run_metadata(
+            STANDALONE, "uploaded single cohort (actual data)", app_version=__version__,
+            subgroup=subgroup, id_column=idc, source_sha256=source_id)
+        st.session_state[RESULT_KEY] = {"fingerprint": fp, **result, **result["cohorts"][0]}
 
     res = current_result(st.session_state, RESULT_KEY, fp, valid=cohort is not None)
     if res is not None:
-        _show_tabs(res, [("Performance", res)], {"Evaluation": res["metrics"]})
+        _show_tabs(res)
     elif cohort is not None:
         st.info("Inputs are valid. Click **Run Evaluation** to compute metrics.")
 
 
-def _analyze_pair(ref, ev, n_bins, stress_settings) -> dict:
-    """Reference-edged analysis of two validated cohorts (no row data retained)."""
-    edges = make_calibration_edges(ref.y_prob, n_bins)
-    cal = {"edges": edges.to_dict(), "source": "reference predictions only",
-           "tables": [calibration_table(edges, ref.y_true, ref.y_prob, cohort="Reference"),
-                      calibration_table(edges, ev.y_true, ev.y_prob, cohort="Evaluation")]}
-    stress = (stress_comparison(edges, ev.y_true, ev.y_prob, *stress_settings, cohort="Evaluation")
-              if stress_settings is not None else None)
-    return {"calibration": cal, "stress": stress,
-            "cohorts": [{"metrics": compute_cohort_metrics(c), "summary": c.to_dict()}
-                        for c in (ref, ev)]}
-
-
-def _show_tabs(res, performance, metrics) -> None:
+def _show_tabs(res) -> None:
+    metrics = {p["summary"]["cohort"]: p["metrics"] for p in res["cohorts"]}
     tabs = dict(zip(TABS, st.tabs(TABS)))
     with tabs["Performance"]:
-        for title, part in performance:
-            _show_results(part, title)
+        for part in res["cohorts"]:
+            summary = part["summary"]
+            if len(res["cohorts"]) == 1:
+                _show_results(part, "Performance")
+            else:
+                kind = "labeled" if summary["labeled"] else "unlabeled"
+                _show_results(part, f"{summary['cohort']} cohort ({kind})")
     with tabs["Calibration"]:
         if res["calibration"] is not None:
             _show_calibration(res["calibration"], metrics)
         else:
             st.info("Calibration unavailable: outcomes or probabilities are not mapped.")
-    for name in ("Subgroups", "Distribution Shift", "Downloads"):
-        with tabs[name]:
-            st.warning(f"{name}: not yet implemented in this build.")
+    with tabs["Subgroups"]:
+        show_subgroups(res)
+    with tabs["Distribution Shift"]:
+        show_shift(res)
     with tabs["Stress Testing"]:
         if res["stress"] is not None:
             _show_stress(res["stress"])
         else:
             st.info("Stress testing requires a labeled evaluation cohort with probabilities.")
+    with tabs["Downloads"]:
+        show_downloads(res)
 
 
 def _show_pair(res) -> None:
-    performance = []
-    for title, part in zip(("Reference cohort", "Evaluation cohort"), res["cohorts"]):
-        kind = "labeled" if part["summary"]["labeled"] else "unlabeled"
-        performance.append((f"{title} ({kind})", part))
     if not res["cohorts"][1]["summary"]["labeled"]:
         st.info(
             "The evaluation cohort is fully unlabeled, so no outcome-dependent metrics "
             "(prevalence, Brier, AUROC, ROC, calibration) are computed for it; missing "
             "values are never treated as zero or as non-events."
         )
-    _show_tabs(res, performance, {"Reference": res["cohorts"][0]["metrics"],
-                                  "Evaluation": res["cohorts"][1]["metrics"]})
+    _show_tabs(res)
 
 
 @st.cache_data(show_spinner=False)
@@ -463,14 +476,24 @@ def _demo() -> None:
             f"original comparison (age 60+ there: {original['age_60_plus_fraction']:.1%}). "
             "This is a constructed selection shift, not temporal drift or external validation."
         )
+    subgroup = _subgroup_control([ref_df, ev_df], set(), "subgroup_demo",
+                                 options=demo.SUBGROUP_SUGGESTIONS, default=1)
     n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins_demo")
     stress_settings = _stress_controls("stress_demo", True)
     fp = fingerprint(DEMO, scenario=scenario, reference=ref_id, evaluation=ev_id,
-                     n_bins=n_bins, stress=stress_settings)
+                     subgroup=subgroup, n_bins=n_bins, stress=stress_settings)
     current_result(st.session_state, DEMO_KEY, fp, valid=True)
     if st.button("Run Evaluation", type="primary", key="run_demo"):
-        st.session_state[DEMO_KEY] = {"fingerprint": fp, "scenario": scenario,
-                                      **_analyze_pair(ref, ev, n_bins, stress_settings)}
+        result = analyze(ref, ev, n_bins=n_bins, stress=stress_settings, subgroup=subgroup,
+                         features=demo.FEATURES, constructed_shift=scenario == demo.AGE_SHIFT)
+        result["settings"] = run_metadata(
+            DEMO, scenario, app_version=__version__, subgroup=subgroup,
+            features="; ".join(f"{k}:{v}" for k, v in demo.FEATURES.items()),
+            event_note=demo.EVENT_NOTE, reference_sha256=ref_id, evaluation_sha256=ev_id,
+            data_source="UCI doi:10.24432/C5230J (CC BY 4.0), bundled derived files",
+            cohort_construction=("ARTIFICIAL age-enriched subset overlapping the original comparison"
+                                 if scenario == demo.AGE_SHIFT else "patient-disjoint internal holdout"))
+        st.session_state[DEMO_KEY] = {"fingerprint": fp, "scenario": scenario, **result}
     res = current_result(st.session_state, DEMO_KEY, fp, valid=True)
     if res is None:
         st.info("Click **Run Evaluation** to compute results for the selected cohort.")
@@ -538,6 +561,13 @@ def _comparison() -> None:
             except ValueError as exc:
                 st.error(f"ID summary unavailable: {exc}")
 
+    subgroup = None
+    if ref is not None:
+        labeled = [ref_df] + ([ev_df] if ev.labeled else [])
+        subgroup = _subgroup_control(
+            labeled, {ref_map.outcome_column, ref_map.probability_column, ref_idc,
+                      ev_map.outcome_column, ev_map.probability_column, ev_idc, *aliases},
+            f"subgroup_cmp_{ref_id}{ev_id}")
     n_bins = st.slider("Requested calibration bins", 2, 20, 10, key="cal_bins_cmp")
     stress_settings = _stress_controls("stress_cmp", ev is not None and ev.labeled and ev.has_probabilities)
     # Include all active inputs and settings; future controls must be added here.
@@ -545,15 +575,21 @@ def _comparison() -> None:
                      same_event=same_event, reference_mapping=_mapping_signature(ref_map),
                      evaluation_mapping=_mapping_signature(ev_map), reference_id=ref_idc,
                      evaluation_id=ev_idc, types=sorted(declarations.items()),
-                     features=sorted(selected), aliases=sorted(aliases), n_bins=n_bins, stress=stress_settings)
+                     features=sorted(selected), aliases=sorted(aliases), subgroup=subgroup, n_bins=n_bins,
+                     stress=stress_settings)
     current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
 
     if st.button("Run Comparison", type="primary", disabled=ref is None, key="run_cmp"):
-        st.session_state[COMPARISON_KEY] = {
-            "fingerprint": fp,
-            "features": {c: report["compatible"][c] for c in selected} if report else {},
-            **_analyze_pair(ref, ev, n_bins, stress_settings),
-        }
+        features = {c: report["compatible"][c] for c in selected}
+        result = analyze(ref, ev, n_bins=n_bins, stress=stress_settings, subgroup=subgroup,
+                         features=features)
+        result["settings"] = run_metadata(
+            COMPARISON, "uploaded reference vs evaluation (actual data)", app_version=__version__,
+            subgroup=subgroup, features="; ".join(f"{k}:{v}" for k, v in features.items()),
+            excluded_aliases="; ".join(aliases), reference_id_column=ref_idc,
+            evaluation_id_column=ev_idc, same_event_declared=same_event,
+            reference_sha256=ref_id, evaluation_sha256=ev_id)
+        st.session_state[COMPARISON_KEY] = {"fingerprint": fp, "features": features, **result}
 
     res = current_result(st.session_state, COMPARISON_KEY, fp, valid=ref is not None)
     if res is None:

@@ -16,6 +16,10 @@ SCENARIOS = {ORIGINAL: "demo_comparison_original.csv", AGE_SHIFT: "demo_comparis
 MAPPING = CohortMapping(outcome_column="y_true", probability_column="y_prob")
 EVENT_NOTE = "Event: inpatient readmission recorded within 30 days after discharge (UCI '<30')."
 SUBGROUP_SUGGESTIONS = ("age", "race", "gender")
+FEATURES = {"age": "categorical", "race": "categorical", "gender": "categorical",
+            **{name: "numeric" for name in (
+                "time_in_hospital", "num_lab_procedures", "num_procedures", "num_medications",
+                "number_outpatient", "number_emergency", "number_inpatient")}}
 
 
 class DemoDataError(RuntimeError):
