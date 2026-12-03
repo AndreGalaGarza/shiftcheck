@@ -13,6 +13,12 @@ def _fmt(value, digits=4):
     return "N/A" if value is None else f"{value:.{digits}f}"
 
 
+def _missing(side) -> str:
+    if side["missing_rate"] is None:
+        return "N/A"
+    return f"{side['n_missing']} ({side['missing_rate']:.2%})"
+
+
 def show_subgroups(res) -> None:
     if not res["subgroups"]:
         st.info("No subgroup variable selected. Choose one in the setup controls and run again.")
@@ -80,8 +86,8 @@ def show_shift(res) -> None:
         st.dataframe(pd.DataFrame([
             {"Feature": c["feature"],
              "TVD": _fmt(c["tvd"]) if c["status"] == "valid" else f"N/A — {c['reason']}",
-             "Ref n": c["reference"]["n_total"], "Ref missing": c["reference"]["n_missing"],
-             "Eval n": c["evaluation"]["n_total"], "Eval missing": c["evaluation"]["n_missing"],
+             "Ref n": c["reference"]["n_total"], "Ref missing": _missing(c["reference"]),
+             "Eval n": c["evaluation"]["n_total"], "Eval missing": _missing(c["evaluation"]),
              "Categories": len(c["categories"])} for c in categorical]).set_index("Feature"),
             width="stretch")
     plottable = {i["feature"]: i for i in [*numeric, *categorical] if i["status"] == "valid" and (i["type"] == "categorical" or i["histogram"])}

@@ -119,6 +119,7 @@ def _mapping_controls(df: pd.DataFrame, prefix: str = "", role: str = "standalon
     """
     cols = list(df.columns)
     problem = None
+    st.caption("Predicted probabilities must be the probability of the positive event you map here.")
     if role == "standalone":
         outcome = st.selectbox("Outcome column", [UNLABELED] + cols, key=f"{prefix}outcome_col")
     elif role == "reference":
@@ -520,14 +521,16 @@ def _comparison() -> None:
         st.subheader("Reference cohort")
         ref_df, ref_id = _load_source("ref_", "Upload the reference CSV", allow_example=False)
         if ref_df is not None:
-            st.caption(f"{len(ref_df):,} rows × {len(ref_df.columns)} columns")
+            st.caption(f"{len(ref_df):,} rows × {len(ref_df.columns)} columns (first 5 rows shown, this session only)")
+            st.dataframe(ref_df.head(5), width="stretch")
             ref_map, ref_problem = _mapping_controls(ref_df, "ref_", "reference")
             ref_idc = _id_control(ref_df, "ref_", ref_map)
     with c_ev:
         st.subheader("Evaluation cohort")
         ev_df, ev_id = _load_source("ev_", "Upload the evaluation CSV", allow_example=False)
         if ev_df is not None:
-            st.caption(f"{len(ev_df):,} rows × {len(ev_df.columns)} columns")
+            st.caption(f"{len(ev_df):,} rows × {len(ev_df.columns)} columns (first 5 rows shown, this session only)")
+            st.dataframe(ev_df.head(5), width="stretch")
             ev_map, ev_problem = _mapping_controls(ev_df, "ev_", "evaluation")
             ev_idc = _id_control(ev_df, "ev_", ev_map)
 

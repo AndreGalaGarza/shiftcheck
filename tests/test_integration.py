@@ -175,3 +175,20 @@ def test_labeled_comparison_journey(app_path, fixture_dir):
     res = at.session_state["comparison_result"]
     assert res["shift"] and res["stress"] and len(res["cohorts"]) == 2
     assert any("No subgroup variable selected" in i.value for i in at.info)
+
+
+def test_upload_previews_event_note_and_categorical_missing_rates(app_path, fixture_dir):
+    at = _app(app_path, "Two-dataset comparison")
+    data = (fixture_dir / "mixed_reference.csv").read_bytes()
+    at.file_uploader(key="ref_upload").upload("r.csv", data); at.run()
+    at.file_uploader(key="ev_upload").upload("e.csv", data); at.run()
+    assert len(at.dataframe) == 2  # one bounded preview per cohort
+    assert all(len(d.value) <= 5 for d in at.dataframe)
+    assert sum("positive event you map" in c.value for c in at.caption) == 2
+    for k, v in (("ref_outcome_col", "y_true"), ("ref_prob_col", "y_prob"),
+                 ("ev_outcome_col", "y_true"), ("ev_prob_col", "y_prob")):
+        at.selectbox(key=k).select(v).run()
+    at.checkbox(key="same_event").check().run()
+    at.button(key="run_cmp").click().run()
+    table = [d.value for d in at.dataframe if "TVD" in d.value.columns][0]
+    assert all("%" in v for v in table["Ref missing"])
