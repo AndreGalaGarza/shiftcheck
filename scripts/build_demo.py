@@ -96,8 +96,9 @@ def verify_source_file(path: Path, expected: str | None = None) -> str:
     return verify_digest(sha256_file(Path(path)), expected)
 
 
-def download_source(destination: Path = CACHE) -> Path:
+def download_source(destination: Path | None = None) -> Path:
     """Fetch the official archive; never overwrite an existing file."""
+    destination = CACHE if destination is None else destination
     if destination.exists():
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
