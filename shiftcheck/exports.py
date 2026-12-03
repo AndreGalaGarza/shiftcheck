@@ -10,9 +10,11 @@ import csv
 import io
 import unicodedata
 
+from .categories import looks_like_identifier
 from .results import MetricResult
 
 _DANGEROUS = ("=", "+", "-", "@", "＝", "＋", "－", "＠")
+OMITTED = "level rows omitted from export: identifier-like column (mostly one row per level)"
 METHODS = {
     "auroc": "sklearn.metrics.roc_auc_score",
     "brier": "mean((p - y)^2), no clipping",
@@ -95,6 +97,9 @@ def export_aggregate_tables(analysis: dict, settings: dict) -> dict[str, bytes]:
         base = {**run, "variable": settings.get("subgroup"), "cohort": table["cohort"]}
         if not table["rows"]:
             group_rows.append({**base, "status": table["status"], "reason": table["reason"]})
+        if looks_like_identifier(r["n"] for r in table["rows"]):
+            group_rows.append({**base, "status": "unavailable", "reason": OMITTED})
+            continue
         for r in table["rows"]:
             for name in ("prevalence", "mean_predicted_risk", "brier", "auroc"):
                 group_rows.append(_metric(
@@ -125,7 +130,11 @@ def export_aggregate_tables(analysis: dict, settings: dict) -> dict[str, bytes]:
                     "evaluation_n": item["evaluation"]["n_total"],
                     "reference_missing_rate": item["reference"]["missing_rate"],
                     "evaluation_missing_rate": item["evaluation"]["missing_rate"]}
-            category_rows += [{**base, **c} for c in item["categories"]] or [base]
+            if any(looks_like_identifier(c[key] for c in item["categories"] if c[key])
+                   for key in ("reference_count", "evaluation_count")):
+                category_rows.append({**base, "reason": OMITTED})
+            else:
+                category_rows += [{**base, **c} for c in item["categories"]] or [base]
         files["categorical_shift.csv"] = _csv(
             lead + ["feature", "category", "reference_count", "reference_proportion",
                     "evaluation_count", "evaluation_proportion", "tvd", "reference_n",

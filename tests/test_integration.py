@@ -86,7 +86,7 @@ def _standalone(app_path, data):
 
 
 def test_standalone_journey_many_groups_missing_and_chart_filter(app_path):
-    lines = ["y,p,g,pid"] + [f"{i % 2},{(i + 1) / 30},g{i % 21},person{i}" for i in range(24)] + ["0,0.5,,personX"]
+    lines = ["y,p,g,pid"] + [f"{i % 2},{(i + 1) / 50},g{i % 21},person{i}" for i in range(42)] + ["0,0.5,,personX", "1,0.6,,personY"]
     at = _standalone(app_path, "\n".join(lines).encode())
     at.selectbox(key="id_col").select("pid").run()
     key = [s.key for s in at.selectbox if str(s.key).startswith("subgroup_")][0]
@@ -96,7 +96,7 @@ def test_standalone_journey_many_groups_missing_and_chart_filter(app_path):
     assert not at.exception
     res = at.session_state["standalone_result"]
     rows = res["subgroups"][0]["rows"]
-    assert len(rows) == 22 and sum(r["n"] for r in rows) == 25
+    assert len(rows) == 22 and sum(r["n"] for r in rows) == 44
     assert rows[-1]["group"] == "Unknown/Missing"
     assert any("more than 20" in w.value for w in at.warning)
     assert any("standalone evaluation has none" in i.value for i in at.info)

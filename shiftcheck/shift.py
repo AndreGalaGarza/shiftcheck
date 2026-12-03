@@ -46,7 +46,11 @@ def compute_numeric_shift(reference, evaluation, *, name: str) -> dict:
         return result
     result["ks"] = float(ks_2samp(r, e).statistic)
     result["status"] = "valid"
-    edges = np.histogram_bin_edges(np.concatenate([r, e]), bins=HISTOGRAM_BINS)
+    values = np.concatenate([r, e])
+    with np.errstate(over="ignore"):
+        if not np.isfinite(values.max() - values.min()):
+            return result  # statistic is defined; the range is too wide to draw
+    edges = np.histogram_bin_edges(values, bins=HISTOGRAM_BINS)
     result["histogram"] = {
         "edges": [float(v) for v in edges],
         "reference": [float(v) for v in np.histogram(r, edges)[0] / r.size],

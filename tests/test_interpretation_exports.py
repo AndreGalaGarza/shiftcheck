@@ -94,3 +94,29 @@ def test_unlabeled_export_marks_unavailable():
     files = export_aggregate_tables(_analysis(None), SETTINGS)
     rows = _rows(files["calibration_bins.csv"])
     assert any(r["status"] == "unavailable" and r["reason"] for r in rows)
+
+
+def test_identifier_like_levels_are_not_exported():
+    a = _analysis()
+    names = pd.Series([f"person{i}" for i in range(25)])
+    y, p = np.tile([0, 1], 13)[:25], np.linspace(0, 1, 25)
+    a["subgroups"] = [compute_subgroup_metrics(names, y, p, cohort="Reference")]
+    a["shift"] = compute_shift(pd.DataFrame({"n": names}), pd.DataFrame({"n": names}),
+                               {"n": "categorical"}, p, p)
+    a["findings"] = build_descriptive_findings(a)
+    files = export_aggregate_tables(a, SETTINGS)
+    assert all(b"person" not in data for data in files.values())
+    assert b"identifier-like" in files["subgroup_metrics.csv"]
+    assert b"identifier-like" in files["categorical_shift.csv"]
+
+
+def test_large_roc_display_is_capped_without_changing_auroc():
+    from shiftcheck.plots import MAX_ROC_POINTS, build_roc_figure
+
+    rng = np.random.default_rng(0)
+    p = rng.random(100_000)
+    m = compute_core_metrics((rng.random(100_000) < p).astype(int), p)
+    fig = build_roc_figure(m.roc, m.auroc.value)
+    assert len(fig.data[0].x) <= MAX_ROC_POINTS < len(m.roc.fpr)
+    assert "display shows" in fig.layout.title.text
+    assert fig.data[0].x[0] == 0 and fig.data[0].x[-1] == 1

@@ -14,6 +14,12 @@ def _text(value) -> str:
     return str(value)
 
 
+def looks_like_identifier(counts) -> bool:
+    """More than 20 levels, most occurring once: effectively one value per record."""
+    counts = list(counts)
+    return len(counts) > 20 and sum(c == 1 for c in counts) > len(counts) / 2
+
+
 def category_labels(columns: list[pd.Series], missing_name: str) -> list[np.ndarray]:
     """Label arrays for each column; missing/blank values become ``missing_name``.
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import plotly.graph_objects as go
 
 from .metrics import RocCurveData
@@ -16,6 +17,7 @@ __all__ = ["ROC_X_TITLE", "ROC_Y_TITLE", "build_roc_figure", "build_calibration_
 
 ROC_X_TITLE = "False positive rate (1 − specificity)"
 ROC_Y_TITLE = "True positive rate (sensitivity)"
+MAX_ROC_POINTS = 2000  # display cap only
 
 
 def _threshold_text(t: float) -> str:
@@ -33,14 +35,20 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
     if roc is None:
         raise ValueError("ROC data is undefined; do not draw a ROC chart")
     name = f"{cohort} ROC" if cohort else "ROC"
+    total = len(roc.fpr)
+    keep = (np.arange(total) if total <= MAX_ROC_POINTS
+            else np.unique(np.linspace(0, total - 1, MAX_ROC_POINTS).round().astype(int)))
+    fpr, tpr, thresholds = roc.fpr[keep], roc.tpr[keep], roc.thresholds[keep]
+    title = ("ROC curve" if total <= MAX_ROC_POINTS else
+             f"ROC curve (display shows {len(keep):,} of {total:,} points; AUROC uses all rows)")
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
-            x=[float(v) for v in roc.fpr],
-            y=[float(v) for v in roc.tpr],
+            x=[float(v) for v in fpr],
+            y=[float(v) for v in tpr],
             mode="lines+markers",
             name=f"{name} (AUROC {auroc:.3f})",
-            customdata=[_threshold_text(float(t)) for t in roc.thresholds],
+            customdata=[_threshold_text(float(t)) for t in thresholds],
             hovertemplate=(
                 "FPR %{x:.3f}<br>TPR %{y:.3f}<br>threshold: %{customdata}<extra></extra>"
             ),
@@ -57,7 +65,7 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
         )
     )
     fig.update_layout(
-        title="ROC curve",
+        title=title,
         xaxis={"title": ROC_X_TITLE, "range": [0, 1]},
         yaxis={"title": ROC_Y_TITLE, "range": [0, 1], "scaleanchor": "x", "scaleratio": 1},
         legend={"orientation": "h", "y": -0.2},

@@ -83,7 +83,7 @@ def show_shift(res) -> None:
              "Eval n": c["evaluation"]["n_total"], "Eval missing": c["evaluation"]["n_missing"],
              "Categories": len(c["categories"])} for c in categorical]).set_index("Feature"),
             width="stretch")
-    plottable = {i["feature"]: i for i in [*numeric, *categorical] if i["status"] == "valid"}
+    plottable = {i["feature"]: i for i in [*numeric, *categorical] if i["status"] == "valid" and (i["type"] == "categorical" or i["histogram"])}
     if not plottable:
         st.info("No feature has a defined comparison to plot.")
         return

@@ -17,6 +17,7 @@ import streamlit as st
 from shiftcheck import demo
 from shiftcheck import __version__
 from shiftcheck.analysis import analyze, run_metadata
+from shiftcheck.categories import looks_like_identifier
 from shiftcheck.plots import build_roc_figure, build_calibration_figure
 from shiftcheck.session import fingerprint, current_result
 from shiftcheck.shift_compat import feature_compatibility, id_overlap
@@ -196,7 +197,12 @@ def _feature_controls(ref_df, ev_df, ref_map, ev_map, ref_idc, ev_idc, source_ke
     if report["reference_only"] or report["evaluation_only"]:
         st.caption("Some feature names occur in only one cohort; rename upstream to compare them.")
     options = list(report["compatible"])
-    selected = st.multiselect("Features to compare", options, default=options,
+    id_like = [c for c in options if report["compatible"][c] == "categorical" and any(
+        looks_like_identifier(f[c].value_counts()) for f in (ref_df, ev_df))]
+    if id_like:
+        st.caption(f"Not preselected because they look like identifiers: {', '.join(id_like)}.")
+    selected = st.multiselect("Features to compare", options,
+                              default=[c for c in options if c not in id_like],
                               format_func=lambda c: f"{c} ({report['compatible'][c]})",
                               key=f"shift_features_{source_key}")
     return selected, declarations, report, tuple(aliases)

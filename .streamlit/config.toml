@@ -4,5 +4,9 @@
 maxUploadSize = 25
 headless = true
 
+[client]
+# Do not show exception messages (which may quote cell values) in the page.
+showErrorDetails = "type"
+
 [browser]
 gatherUsageStats = false
