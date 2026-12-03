@@ -143,7 +143,7 @@ def v3():
         list(edges.interior_cuts) == hand)
     probe = np.array([0.0, hand[0], .55, 1.0])
     ids = assign_bins(edges, probe).tolist()
-    expected = [sum(p >= c for c in hand) for p in probe]
+    expected = [int(sum(p >= c for c in hand)) for p in probe]
     row(f"bin IDs for {probe.tolist()} (equal to cut → upper)", expected, ids, ids == expected)
     constant = make_calibration_edges(np.full(5, .3), 10)
     row("all-equal reference, 10 requested", 1, constant.effective_bins, constant.effective_bins == 1)
