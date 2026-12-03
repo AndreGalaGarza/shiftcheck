@@ -310,6 +310,7 @@ def _show_calibration(calibration, metrics):
         m = metrics[table["cohort"]]
         st.caption(f"Overall mean predicted risk {m.mean_predicted_risk.display_text()} vs observed prevalence {m.prevalence.display_text()}.")
     st.plotly_chart(build_calibration_figure(calibration["tables"]), width="stretch")
+    st.caption("Both axes share one range, zoomed to the occupied bins (not necessarily 0–1).")
     st.caption("Binning and sample size affect interpretation. Similar overall mean risk and prevalence do not establish calibration across bins.")
 
 

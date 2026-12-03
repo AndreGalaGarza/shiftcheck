@@ -43,3 +43,13 @@ def test_constant_reference_and_unavailable_inputs():
         calibration_table(edges, [0, 1], [0.5])
     with pytest.raises(ValueError):
         calibration_table(edges, [0, np.nan], [0.2, 0.8])
+
+
+def test_reliability_axes_equal_and_cover_all_points():
+    from shiftcheck.plots import build_calibration_figure
+
+    table = {"status": "valid", "cohort": "c", "n": 2, "bins": [
+        {"status": "valid", "mean_predicted": .05, "observed_rate": .2, "interval": "a", "n": 1, "events": 0}]}
+    fig = build_calibration_figure([table])
+    assert fig.layout.xaxis.range == fig.layout.yaxis.range
+    assert fig.layout.xaxis.range[0] == 0 and .2 <= fig.layout.xaxis.range[1] <= 1

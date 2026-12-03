@@ -66,8 +66,9 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
     )
     fig.update_layout(
         title=title,
-        xaxis={"title": ROC_X_TITLE, "range": [0, 1]},
-        yaxis={"title": ROC_Y_TITLE, "range": [0, 1], "scaleanchor": "x", "scaleratio": 1},
+        xaxis={"title": ROC_X_TITLE, "range": [0, 1], "constrain": "domain"},
+        yaxis={"title": ROC_Y_TITLE, "range": [0, 1], "scaleanchor": "x", "scaleratio": 1,
+               "constrain": "domain"},
         legend={"orientation": "h", "y": -0.2},
         height=480,
     )
@@ -94,10 +95,15 @@ def build_calibration_figure(tables: list[dict]) -> go.Figure:
             hovertemplate=("bin %{customdata[0]}<br>mean predicted %{x:.4f}"
                            "<br>observed rate %{y:.4f}<br>n=%{customdata[1]}, "
                            "events=%{customdata[2]}<extra></extra>")))
+    # Equal ranges on both axes, zoomed to the occupied bins so low-risk
+    # predictions stay legible; double-click or autoscale shows more.
+    points = [v for trace in fig.data[1:] for v in (*trace.x, *trace.y)]
+    upper = min(1.0, max(points) * 1.15) if points and max(points) > 0 else 1.0
     fig.update_layout(title="Reliability diagram (shared reference bins)",
-                      xaxis={"title": "Mean predicted probability", "range": [0, 1]},
-                      yaxis={"title": "Observed event frequency", "range": [0, 1],
-                             "scaleanchor": "x", "scaleratio": 1},
+                      xaxis={"title": "Mean predicted probability", "range": [0, upper],
+                             "constrain": "domain"},
+                      yaxis={"title": "Observed event frequency", "range": [0, upper],
+                             "scaleanchor": "x", "scaleratio": 1, "constrain": "domain"},
                       legend={"orientation": "h", "y": -0.2}, height=480)
     return fig
 
