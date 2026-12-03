@@ -9,3 +9,13 @@ The owner explicitly approved omitting `number_diagnoses` and retaining the othe
 The local official UCI archive SHA-256 is `f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a`. The UCI page identifies CC BY 4.0; required credit and license handling must accompany derived artifacts. The source data and model outputs have not been declared validated by this decision.
 
 Provenance: owner selected “Approve the eight-predictor deviation” in this conversation on 2026-12-02. This is not a human utility evaluation or an attestation of feature availability.
+
+## Core-evaluation sequencing — owner-authorized, 2026-12-03
+
+SPEC §14.1 and PLAN T041 place the owner's personal utility evaluation before
+T017–T021 and T024–T025. Asked directly during implementation, the owner chose
+"Build now, evaluate later": supporting features were built after the automated
+core check (`core-verification.md`) and before the owner's evaluation, which
+remains **required** on the final version (`utility-evaluation.md`, currently
+NOT RUN). Accepted risk: a core defect found then may require rework. The
+frozen SPEC is unchanged. No instructor approval is asserted.
