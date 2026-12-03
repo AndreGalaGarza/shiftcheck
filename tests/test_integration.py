@@ -1,0 +1,177 @@
+"""T033/T034 end-to-end journeys with independent checks of supporting results."""
+import csv
+import io
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from sklearn.metrics import brier_score_loss, roc_auc_score
+from streamlit.testing.v1 import AppTest
+
+from shiftcheck import demo
+from shiftcheck.exports import export_aggregate_tables
+
+
+def _app(app_path, mode=None):
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    if mode:
+        at.radio(key="mode").set_value(mode).run()
+    return at
+
+
+def _downloads(at):
+    return at.get("download_button")
+
+
+def _independent_ks(a, b):
+    grid = np.union1d(a, b)
+    fa = np.searchsorted(np.sort(a), grid, side="right") / len(a)
+    fb = np.searchsorted(np.sort(b), grid, side="right") / len(b)
+    return float(np.max(np.abs(fa - fb)))
+
+
+def _independent_tvd(a, b):
+    levels = set(a) | set(b)
+    return 0.5 * sum(abs(a.count(v) / len(a) - b.count(v) / len(b)) for v in levels)
+
+
+def test_demo_journey_supporting_results_match_independent_arithmetic(app_path):
+    at = _app(app_path, "Built-in demonstration")
+    at.radio(key="demo_scenario").set_value(demo.AGE_SHIFT).run()
+    at.selectbox(key="subgroup_demo").select("race").run()
+    assert not _downloads(at)  # no stale or premature downloads
+    at.button(key="run_demo").click().run()
+    assert not at.exception
+    res = at.session_state["demo_result"]
+    ref = pd.read_csv(demo.DATA_DIR / demo.REFERENCE_FILE)
+    ev = pd.read_csv(demo.DATA_DIR / demo.SCENARIOS[demo.AGE_SHIFT])
+    shift = res["shift"]
+    assert shift["prediction"]["ks"] == pytest.approx(_independent_ks(ref.y_prob, ev.y_prob), abs=1e-12)
+    assert len(shift["numeric"]) == 7 and len(shift["categorical"]) == 3
+    for item in shift["numeric"]:
+        f = item["feature"]
+        assert item["ks"] == pytest.approx(_independent_ks(ref[f], ev[f]), abs=1e-12)
+    for item in shift["categorical"]:
+        f = item["feature"]
+        a, b = (list(x[f].fillna("Missing").astype(str)) for x in (ref, ev))
+        assert item["tvd"] == pytest.approx(_independent_tvd(a, b), abs=1e-12)
+    for table, frame in zip(res["subgroups"], (ref, ev)):
+        assert sum(r["n"] for r in table["rows"]) == len(frame)
+        for row in table["rows"]:
+            key = frame.race.fillna("Unknown/Missing")
+            part = frame[key == row["group"]]
+            assert row["n"] == len(part) and row["events"] == part.y_true.sum()
+            assert row["brier"].value == pytest.approx(brier_score_loss(part.y_true, part.y_prob), abs=1e-12)
+            if part.y_true.nunique() == 2:
+                assert row["auroc"].value == pytest.approx(roc_auc_score(part.y_true, part.y_prob), abs=1e-12)
+    assert len(_downloads(at)) == 7
+    codes = {f["code"] for f in res["findings"]}
+    assert {"CONSTRUCTED_SHIFT", "SHIFT_KS", "SHIFT_TVD", "ARTIFICIAL_BRIER"} <= codes
+    files = export_aggregate_tables(res, res["settings"])
+    for data in files.values():
+        rows = list(csv.DictReader(io.StringIO(data.decode())))
+        assert len(rows) < 1000 and rows[0]["scenario"] == demo.AGE_SHIFT
+        assert b"ref-0" not in data and b"cmp-0" not in data
+    at.selectbox(key="subgroup_demo").select("gender").run()  # setting change
+    assert "demo_result" not in at.session_state and not _downloads(at)
+
+
+def _standalone(app_path, data):
+    at = _app(app_path)
+    at.file_uploader(key="upload").upload("s.csv", data); at.run()
+    at.selectbox(key="outcome_col").select("y").run()
+    at.selectbox(key="prob_col").select("p").run()
+    return at
+
+
+def test_standalone_journey_many_groups_missing_and_chart_filter(app_path):
+    lines = ["y,p,g,pid"] + [f"{i % 2},{(i + 1) / 30},g{i % 21},person{i}" for i in range(24)] + ["0,0.5,,personX"]
+    at = _standalone(app_path, "\n".join(lines).encode())
+    at.selectbox(key="id_col").select("pid").run()
+    key = [s.key for s in at.selectbox if str(s.key).startswith("subgroup_")][0]
+    assert "pid" not in at.selectbox(key=key).options
+    at.selectbox(key=key).select("g").run()
+    at.button(key="run").click().run()
+    assert not at.exception
+    res = at.session_state["standalone_result"]
+    rows = res["subgroups"][0]["rows"]
+    assert len(rows) == 22 and sum(r["n"] for r in rows) == 25
+    assert rows[-1]["group"] == "Unknown/Missing"
+    assert any("more than 20" in w.value for w in at.warning)
+    assert any("standalone evaluation has none" in i.value for i in at.info)
+    chart = [m for m in at.multiselect if str(m.key).startswith("levels_")][0]
+    chart.set_value(["g0"]).run()
+    assert len(at.session_state["standalone_result"]["subgroups"][0]["rows"]) == 22
+    exported = export_aggregate_tables(res, res["settings"])
+    assert all(b"person" not in data for data in exported.values())
+    assert "numeric_shift.csv" not in exported and len(_downloads(at)) == len(exported)
+
+
+def test_numeric_subgroup_requires_explicit_declaration(app_path):
+    at = _standalone(app_path, b"y,p,code\n0,.1,1\n1,.9,2\n")
+    key = [s.key for s in at.selectbox if str(s.key).startswith("subgroup_")][0]
+    at.selectbox(key=key).select("code").run()
+    at.button(key="run").click().run()
+    assert at.session_state["standalone_result"]["subgroups"] == []
+    at.checkbox(key=f"{key}_numeric_code").check().run()
+    assert "standalone_result" not in at.session_state
+    at.button(key="run").click().run()
+    assert len(at.session_state["standalone_result"]["subgroups"][0]["rows"]) == 2
+
+
+def test_invalid_upload_shows_error_without_results(app_path):
+    at = _standalone(app_path, b"y,p\n0,1.5\n1,.9\n")
+    assert any("outside [0, 1]" in e.value for e in at.error)
+    assert at.button(key="run").disabled and not _downloads(at)
+
+
+@pytest.mark.parametrize("features_only", [False, True])
+def test_unlabeled_comparison_journey(app_path, fixture_dir, features_only):
+    at = _app(app_path, "Two-dataset comparison")
+    ref = (fixture_dir / "mixed_reference.csv").read_bytes()
+    if features_only:
+        ev = (fixture_dir / "unlabeled_features.csv").read_bytes()
+    else:
+        ev = pd.read_csv(io.BytesIO(ref)).drop(columns="y_true").to_csv(index=False).encode()
+    at.file_uploader(key="ref_upload").upload("r.csv", ref); at.run()
+    at.file_uploader(key="ev_upload").upload("e.csv", ev); at.run()
+    at.selectbox(key="ref_outcome_col").select("y_true").run()
+    at.selectbox(key="ref_prob_col").select("y_prob").run()
+    at.selectbox(key="ref_id_col").select("id").run()
+    at.selectbox(key="ev_outcome_col").select("(no outcome column — fully unlabeled)").run()
+    at.selectbox(key="ev_prob_col").select(
+        "(no probability column — features only)" if features_only else "y_prob").run()
+    at.selectbox(key="ev_id_col").select("id").run()
+    if not features_only:
+        at.checkbox(key="same_event").check().run()
+    key = [s.key for s in at.selectbox if str(s.key).startswith("subgroup_cmp")][0]
+    at.selectbox(key=key).select("race").run()
+    at.button(key="run_cmp").click().run()
+    assert not at.exception
+    res = at.session_state["comparison_result"]
+    assert res["stress"] is None
+    assert [t["status"] for t in res["subgroups"]] == ["valid", "unavailable"]
+    prediction = res["shift"]["prediction"]
+    assert prediction["status"] == ("unavailable" if features_only else "valid")
+    assert {c["feature"] for c in res["shift"]["categorical"]} >= {"race", "gender"}
+    assert "id" not in res["features"]
+    assert len(_downloads(at)) == 7
+
+
+def test_labeled_comparison_journey(app_path, fixture_dir):
+    at = _app(app_path, "Two-dataset comparison")
+    ref = (fixture_dir / "mixed_reference.csv").read_bytes()
+    ev = (fixture_dir / "mixed_comparison_shifted.csv").read_bytes()
+    at.file_uploader(key="ref_upload").upload("r.csv", ref); at.run()
+    at.file_uploader(key="ev_upload").upload("e.csv", ev); at.run()
+    for k, v in (("ref_outcome_col", "y_true"), ("ref_prob_col", "y_prob"),
+                 ("ev_outcome_col", "y_true"), ("ev_prob_col", "y_prob")):
+        at.selectbox(key=k).select(v).run()
+    at.checkbox(key="same_event").check().run()
+    at.button(key="run_cmp").click().run()
+    at.button(key="run_cmp").click().run()  # repeated Run is fine
+    assert not at.exception
+    res = at.session_state["comparison_result"]
+    assert res["shift"] and res["stress"] and len(res["cohorts"]) == 2
+    assert any("No subgroup variable selected" in i.value for i in at.info)
