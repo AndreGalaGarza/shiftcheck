@@ -3,6 +3,8 @@
 [server]
 maxUploadSize = 25
 headless = true
+# Local use only by default (no network exposure of uploaded data).
+address = "localhost"
 
 [client]
 # Do not show exception messages (which may quote cell values) in the page.
