@@ -130,7 +130,7 @@ def main(argv=None) -> int:
     for key, name in FILES.items():
         raw = (ROOT / "data" / name).read_bytes()
         checks.true(f"{name} checksum", hashlib.sha256(raw).hexdigest() == manifest["files"][name]["sha256"])
-        frames[key] = pd.read_csv(ROOT / "data" / name, float_precision="round_trip")
+        frames[key] = pd.read_csv(ROOT / "data" / name)
     arrays = {k: (f["y_true"].to_numpy(), f["y_prob"].to_numpy()) for k, f in frames.items()}
     cuts = oracle_cuts(arrays["reference"][1])
     expected = {k: oracle(*arrays[k], cuts) for k in FILES}

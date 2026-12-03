@@ -1,0 +1,21 @@
+# Owner scenario-based utility evaluation (SPEC §14.2, checkpoint V11)
+
+**To be performed personally by the student owner.** Automated technical
+evidence is in [`core-verification.md`](core-verification.md); it does not
+count as this evaluation. No participants, feedback solicitation, adoption or
+clinical-validation claims.
+
+Setup: `source .venv/bin/activate && streamlit run app.py`, then choose
+**Built-in demonstration**. Record the commit (`git rev-parse --short HEAD`)
+and manifest hash (`sha256sum data/demo_manifest.json`).
+
+| Task | What to do | Status | Date / commit / manifest | Observation, limitation, fix and rerun |
+|---|---|---|---|---|
+| U-N numerical | Run `python scripts/verify_core.py`; compare a few values in the app (n, prevalence, mean risk, Brier, AUROC, bin counts) with the tables in `core-verification.md` | NOT RUN | | |
+| U-C cohort comparison | Original comparison, 10 bins, Run Evaluation; note reference and comparison summaries. Switch to age-enriched: old results must disappear. Rerun; check reference and bin edges unchanged, bin totals = n; write one evidence-based comparison (a null finding is fine) | NOT RUN | | |
+| U-S stress | On the age-enriched cohort run (a, b) = (0, 1), then (−1, 1), then (0, 2). Check identity gives zero change, AUROC unchanged unless a tie warning appears, and note the actual direction of Brier/calibration change | NOT RUN | | |
+| U-F functional | Rerun both scenarios, return to identity; change a slider and confirm results clear. In Two-dataset mode use `tests/fixtures/mixed_reference.csv` + `tests/fixtures/unlabeled_features.csv` (declare fully unlabeled, features only) and confirm stress is disabled with a reason | NOT RUN | | |
+
+Statuses: `PASS`, `FAIL`, `LIMITED`, `NOT RUN`.
+
+Owner sign-off (name, date): _not signed_
