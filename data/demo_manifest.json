@@ -1,0 +1,218 @@
+{
+  "age_shift": {
+    "interpretation": "Constructed selection shift; not temporal drift or external validation.",
+    "method": "floor(n/2) of the original comparison without replacement, seed 42, weight 3 for age interval lower bound >= 60 else 1; outcomes not used",
+    "overlaps_original_comparison": true
+  },
+  "code_sha256": {
+    "build_demo.py": "dd04eb8b6a96c00017ee917becf36dbff1c296d340eb92c864f1c53d2c5cf66c",
+    "demo_cohort.py": "9e5d851d148b0c773876e4d7c22a7a353600c720a87a38b28bd3812f8ac6d51e",
+    "demo_model.py": "a9df62a83f5f694512320725ed55222392c6186377648fb5b1e85316c13b90da"
+  },
+  "cohorts": {
+    "demo_comparison_age_shift.csv": {
+      "age_60_plus": 5857,
+      "age_60_plus_fraction": 0.8189317673378076,
+      "age_counts": {
+        "[0-10)": 6,
+        "[10-20)": 30,
+        "[20-30)": 70,
+        "[30-40)": 136,
+        "[40-50)": 379,
+        "[50-60)": 674,
+        "[60-70)": 1960,
+        "[70-80)": 2199,
+        "[80-90)": 1451,
+        "[90-100)": 247
+      },
+      "age_unknown": 0,
+      "events": 558,
+      "mean_predicted_risk": 0.0761530432039735,
+      "n": 7152,
+      "prevalence": 0.07802013422818792
+    },
+    "demo_comparison_original.csv": {
+      "age_60_plus": 9548,
+      "age_60_plus_fraction": 0.6675055928411633,
+      "age_counts": {
+        "[0-10)": 29,
+        "[10-20)": 119,
+        "[20-30)": 253,
+        "[30-40)": 524,
+        "[40-50)": 1355,
+        "[50-60)": 2476,
+        "[60-70)": 3218,
+        "[70-80)": 3542,
+        "[80-90)": 2383,
+        "[90-100)": 405
+      },
+      "age_unknown": 0,
+      "events": 1033,
+      "mean_predicted_risk": 0.07259588890492404,
+      "n": 14304,
+      "prevalence": 0.07221756152125279
+    },
+    "demo_reference.csv": {
+      "age_60_plus": 9593,
+      "age_60_plus_fraction": 0.6706515659955258,
+      "age_counts": {
+        "[0-10)": 22,
+        "[10-20)": 95,
+        "[20-30)": 206,
+        "[30-40)": 536,
+        "[40-50)": 1393,
+        "[50-60)": 2459,
+        "[60-70)": 3121,
+        "[70-80)": 3722,
+        "[80-90)": 2348,
+        "[90-100)": 402
+      },
+      "age_unknown": 0,
+      "events": 1034,
+      "mean_predicted_risk": 0.07178056469061013,
+      "n": 14304,
+      "prevalence": 0.07228747203579418
+    }
+  },
+  "columns": [
+    "row_id",
+    "y_true",
+    "y_prob",
+    "age",
+    "race",
+    "gender",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient"
+  ],
+  "files": {
+    "demo_comparison_age_shift.csv": {
+      "bytes": 526276,
+      "sha256": "b5528cd08bdcd5101afd316cb1c9ad363d00b69872a9020e5964374aee8ec69c"
+    },
+    "demo_comparison_original.csv": {
+      "bytes": 1053581,
+      "sha256": "2242bddacf2e8ee05ebc9cf0ff1c05ef4c50644c003a334e5e1e40d43ebb485c"
+    },
+    "demo_reference.csv": {
+      "bytes": 1053067,
+      "sha256": "2d897b3dfe3fcbfbb06cd550187473b7c763c3cbdd29f7b407b9ff177923a8ec"
+    }
+  },
+  "model": {
+    "C": 1.0,
+    "class_weight": null,
+    "converged": true,
+    "estimator": "sklearn.linear_model.LogisticRegression",
+    "iterations": 35,
+    "l1_ratio": 0.0,
+    "max_iter": 1000,
+    "penalty": "l2",
+    "random_state": 42,
+    "solver": "lbfgs"
+  },
+  "outcome_mapping": {
+    "<30": 1,
+    ">30": 0,
+    "NO": 0
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1"
+  },
+  "partitions": {
+    "development": {
+      "events": 3100,
+      "n": 42910,
+      "prevalence": 0.07224423211372641
+    },
+    "method": "outcome-stratified 60/20/20, patient-disjoint, seed 42",
+    "patient_overlap": 0
+  },
+  "prediction_time": "hospital discharge",
+  "predictors": [
+    "age",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient"
+  ],
+  "preprocessing": "age one-hot (missing -> Unknown; unseen ignored); numeric median imputation then standard scaling; fitted on development rows only",
+  "python": "3.11",
+  "schema_version": 1,
+  "seed": 42,
+  "selection": {
+    "excluded_predictor": "number_diagnoses (owner-approved deviation)",
+    "input_patients": 71518,
+    "input_rows": 101766,
+    "missing_input": {
+      "age": 0,
+      "gender": 0,
+      "num_lab_procedures": 0,
+      "num_medications": 0,
+      "num_procedures": 0,
+      "number_emergency": 0,
+      "number_inpatient": 0,
+      "number_outpatient": 0,
+      "race": 2273,
+      "time_in_hospital": 0
+    },
+    "missing_selected": {
+      "age": 0,
+      "gender": 0,
+      "num_lab_procedures": 0,
+      "num_medications": 0,
+      "num_procedures": 0,
+      "number_emergency": 0,
+      "number_inpatient": 0,
+      "number_outpatient": 0,
+      "race": 1912,
+      "time_in_hospital": 0
+    },
+    "patients_with_multiple_encounters": 16773,
+    "predictors": [
+      "age",
+      "time_in_hospital",
+      "num_lab_procedures",
+      "num_procedures",
+      "num_medications",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ],
+    "seed": 42,
+    "selected_positive": 5167,
+    "selected_rows": 71518,
+    "sort_keys": [
+      "patient_nbr",
+      "encounter_id"
+    ]
+  },
+  "source": {
+    "archive_filename": "diabetes+130-us+hospitals+for+years+1999-2008.zip",
+    "archive_url": "https://archive.ics.uci.edu/static/public/296/diabetes+130-us+hospitals+for+years+1999-2008.zip",
+    "attribution": "Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). Diabetes 130-US Hospitals for Years 1999-2008. UCI Machine Learning Repository. https://doi.org/10.24432/C5230J. Licensed CC BY 4.0. Derived files here are filtered, split and augmented with model predictions.",
+    "data_member": "diabetic_data.csv",
+    "dataset": "Diabetes 130-US Hospitals for Years 1999-2008",
+    "doi": "https://doi.org/10.24432/C5230J",
+    "landing_page": "https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008",
+    "license": "CC BY 4.0 (UCI page; owner V7 and derived-output review pending)",
+    "mapping_member": "IDS_mapping.csv",
+    "rows": 101766,
+    "sha256": "f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a"
+  },
+  "spec_deviation": "number_diagnoses omitted (docs/spec-deviations.md)",
+  "subgroup_only": [
+    "race",
+    "gender"
+  ]
+}
