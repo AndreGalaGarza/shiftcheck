@@ -47,7 +47,8 @@ def show_subgroups(res) -> None:
             "Levels shown in the chart (tables above stay complete)", list(totals),
             default=sorted(totals, key=lambda k: -totals[k])[:CHART_LEVELS], key=f"levels_{run_id}")
         if levels:
-            st.plotly_chart(build_subgroup_figure(valid, levels), width="stretch")
+            ordered = [level for level in totals if level in levels]  # table order
+            st.plotly_chart(build_subgroup_figure(valid, ordered), width="stretch")
 
 
 def show_shift(res) -> None:
