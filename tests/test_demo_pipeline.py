@@ -57,7 +57,8 @@ def test_checksum_cli_exit_codes(tmp_path, monkeypatch):
     f = tmp_path / "src.bin"
     f.write_bytes(PAYLOAD)
     monkeypatch.setattr(bd, "EXPECTED_SHA256", GOOD)
-    assert bd.main(["--source", str(f)]) == 0
+    assert bd.main(["--source", str(f), "--verify-only"]) == 0
     f.write_bytes(b"changed")
-    assert bd.main(["--source", str(f)]) == 1
-    assert bd.main([]) == 2
+    assert bd.main(["--source", str(f), "--verify-only"]) == 1
+    monkeypatch.setattr(bd, "CACHE", f)
+    assert bd.main(["--verify-only"]) == 1  # cached download is verified too
