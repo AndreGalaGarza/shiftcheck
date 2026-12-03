@@ -1,84 +1,98 @@
-# shiftcheck
-SHIFTCheck: Interactive Clinical Machine Learning Reliability Monitor
+# SHIFTCheck
 
-**Note:** This is a GitHub repository for my final project in the course [BIOSTAT 615 (AI-Assisted Statistical Programming)](https://sph.umich.edu/research-education/courses/course.php?courseID=BIOSTAT615) at the University of Michigan - Ann Arbor. This repository is currently under construction, as the project is still ongoing. For details about the planned project implementation, please see [`planning/SPEC.md`](planning/SPEC.md) (requirements) and [`planning/PLAN.md`](planning/PLAN.md) (task plan) in this repository.
+**Interactive reliability evaluation of existing binary-classifier probabilities.**
+Final project (Track A) for
+[BIOSTAT 615](https://sph.umich.edu/research-education/courses/course.php?courseID=BIOSTAT615),
+University of Michigan.
 
-> **For public or synthetic data only.** Do not upload identifiable, sensitive, or confidential clinical records. This is a research/education tool, not a clinical decision support system.
+> **For public or synthetic data only.** Do not upload identifiable, sensitive,
+> or confidential clinical records. This is a research/education tool, not a
+> clinical decision support system.
 
-## Implementation status
+## Who it is for
+Healthcare data scientists and hospital analytics researchers checking whether
+an existing risk model's **probabilities** hold up across patient populations,
+especially when AUROC alone would hide calibration differences.
 
-*Repository inventory (PLAN T001), November 27, 2026, at commit `9f0fa03413a6f344fbc8486208648c8a75a6214b` (`main`).* A project skeleton is present: exact-pinned `requirements.txt`, a minimal Streamlit page with the privacy/nonclinical-use warning, the `shiftcheck/` package, and result contracts (`shiftcheck/results.py`) with tests in `tests/test_results.py`. **No analysis features are implemented yet.** Task states below await owner review (checkpoint V0); no task is marked Done.
+Two flagship uses:
+1. **Comparative calibration monitoring:** compare cohorts in shared
+   reference-derived bins, with counts, event rates, Brier score and AUROC.
+2. **Probability stress testing:** apply an artificial monotone log-odds
+   distortion and watch calibration and Brier change while ranking is preserved.
 
-| PLAN tasks (in execution order) | Observed state (by file inspection) |
-|---|---|
-| T001 inventory | This section; awaiting owner review |
-| T002 environment and contracts | Partial: files above plus `.streamlit/config.toml` and `.gitignore`; fresh install, imports, tests and app start not verified |
-| T003 test harness and CI | Added: `tests/conftest.py` (no-network guard), `tests/test_smoke.py` (import and app startup smoke), `.github/workflows/tests.yml` (push and PR). Local pass recorded below; remote CI run not yet inspected |
-| T004 checkpoint record | Submitted per owner, instructor feedback received; receipt, Google Doc and instructor access not verified |
-| T026 UCI source, rights, timing | Missing |
-| T005 fixtures | Missing |
-| T006–T008 validation and metrics | Missing: `validation.py` holds only two limit constants (upload size is also set in the Streamlit config; row limit not enforced); `metrics.py` is a docstring stub |
-| T009–T016 UI, modes, state, calibration | Missing: `app.py` shows warnings and a development notice only |
-| T022–T023 stress testing | Missing |
-| T027–T032 UCI demo | Missing: no `scripts/` or `data/` |
-| T041 core utility validation | Not run |
-| T017–T021, T024–T025 supporting features | Missing: `exports.py` is a docstring stub |
-| T033–T034 integration and audit | Missing |
-| T035 documentation | Partial: this README only; no `LICENSE` or `docs/` |
-| T036 agentic-development evidence | Ongoing: commit history and this inventory; owner review pending |
-| T037–T040 reproduction and release | Missing |
-
-Checks observed during T001:
-
-- `git status --short --branch` (before this edit): `main...origin/main`; only untracked `TASK_STATUS.md`. `git diff` was empty. The remote was not contacted.
-- `python --version` and `python -m pytest -q`: both exit 127 (`python: command not found`) in the inspection shell, so **no tests ran**. A `.venv` configured for Python 3.11.18 exists but was not activated or executed; its installed package versions match the pins by directory name.
-- No data files are tracked; a pattern search of working-tree text files found no credentials (Git history was not scanned).
-- GitHub access settings and CI runs were not inspected.
-
-**Independent owner verification:** Python 3.11.18 was confirmed
-using `.venv/bin/python`. All 27 existing pytest tests passed
-in 0.17 seconds. The frozen SPEC SHA256 was independently
-verified and matched the approved v1.1 baseline.
-
-## Requirements
-
-- Python **3.11** (other versions are not supported)
-- Dependencies are exact-pinned in [`requirements.txt`](requirements.txt)
-
-## Install
-
+## Install, test, run (Python 3.11)
 ```bash
+git clone https://github.com/AndreGalaGarza/shiftcheck.git
+cd shiftcheck
 python3.11 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-```
-
-## Test
-
-```bash
 python -m pytest -q
+streamlit run app.py               # http://localhost:8501
 ```
 
-Expected shape: all tests pass with a final line like `N passed in X.XXs` and no failures or errors. The suite uses small synthetic fixtures only, makes no network calls, and never downloads the UCI source. It covers the result contracts (`tests/test_results.py`) and import and Streamlit startup smoke tests (`tests/test_smoke.py`), including the startup privacy warning. GitHub Actions runs the same command on pushes and pull requests (`.github/workflows/tests.yml`, Python 3.11, pinned requirements).
+## Using the app
+| Mode | Input | Available |
+|---|---|---|
+| Built-in demonstration | Bundled UCI-derived cohorts | Everything |
+| Standalone labeled upload | One CSV: probabilities + binary outcome | Performance, calibration, subgroups, stress, downloads |
+| Two-dataset comparison | Labeled reference + labeled or fully unlabeled evaluation | Plus distribution shift; outcome analyses only for labeled cohorts |
 
-## Run the app
+Choose columns (and the positive label if outcomes are not 0/1), settings, then
+**Run Evaluation / Run Comparison**. Any change to inputs or settings clears old
+results. Tabs: Performance, Calibration, Subgroups, Distribution Shift, Stress
+Testing, Downloads (aggregate CSVs only).
 
-```bash
-streamlit run app.py
-```
+**Demo walkthrough:** choose *Built-in demonstration* → run the original
+comparison → switch to the *artificial age-enriched* cohort and rerun →
+compare the Calibration tab → in setup set (a, b) to (−1, 1) or (0, 2), rerun,
+and open Stress Testing.
 
-Then open the local URL Streamlit prints (default <http://localhost:8501>).
+## Demo data
+UCI *Diabetes 130-US Hospitals 1999–2008*
+([doi:10.24432/C5230J](https://doi.org/10.24432/C5230J), CC BY 4.0; changes and
+credit in [`docs/data_dictionary.md`](docs/data_dictionary.md)). A fixed L2
+logistic model was fitted offline on development patients only; the app never
+trains. Cohorts: reference n = 14,304; original comparison n = 14,304
+(patient-disjoint internal holdouts); artificial age-enriched n = 7,152 (a
+subset of the original comparison; age 60+ 81.9% vs 66.8%). The age-enriched
+cohort is **not** temporal drift or external validation.
 
-## Repository layout
+## Methods, limits, verification
+- [`docs/methodology.md`](docs/methodology.md): definitions and references
+- [`docs/limitations.md`](docs/limitations.md)
+- [`docs/reproduction.md`](docs/reproduction.md): fresh clone and demo regeneration
+- [`docs/core-verification.md`](docs/core-verification.md): automated
+  independent check of the bundled core (729 checks, tolerance 1e-12)
+- [`docs/utility-evaluation.md`](docs/utility-evaluation.md): the owner's
+  personal evaluation (**not yet run**)
+- [`docs/spec-deviations.md`](docs/spec-deviations.md): `number_diagnoses`
+  omitted; feature sequencing changed with owner authorization
+- [`docs/agentic-evidence.md`](docs/agentic-evidence.md): agentic development record
 
+Tests use small synthetic fixtures and the committed demo files, make no network
+calls, and run in GitHub Actions on pushes and pull requests.
+
+## Deployment
+**Not deployed.** The app is delivered as a locally run tool: it is designed for
+offline assessment, uploads should not pass through third-party hosting, and no
+public deployment has been authorized or tested. The fresh-clone instructions
+above are the supported way to run it (verified from a clean clone on
+2026-12-03, Linux/WSL, Python 3.11).
+
+## Layout
 ```text
-app.py                 Streamlit UI (no calculations)
-shiftcheck/            Pure Python package
-  results.py           Typed, JSON-serializable result contracts
-  validation.py        CSV parsing and validation (planned: T006–T007)
-  metrics.py           Statistical calculations (planned: T008 onward)
-  exports.py           Aggregate-only CSV exports (planned: T025)
-tests/                 pytest suite
-.streamlit/config.toml Streamlit settings (25 MB upload limit)
-planning/              Approved SPEC, PLAN and supporting documents
+app.py, ui_tabs.py   Streamlit UI
+shiftcheck/          validation, metrics, calibration, subgroup, shift,
+                     simulation/stress, interpretation, exports, analysis
+scripts/             offline demo build and independent verification
+data/                bundled demo CSVs + manifest (CC BY 4.0 derived)
+tests/               pytest suite and synthetic fixtures
+planning/            specification, plan and decision records
 ```
+
+## Credits and license
+Original code: [MIT](LICENSE). Data: UCI, CC BY 4.0 (above). Built with
+Streamlit, NumPy, pandas, SciPy, scikit-learn, Plotly and pytest under their own
+licenses (versions in `requirements.txt`). Developed with agentic coding tools
+(Claude Code and Codex).

@@ -11,3 +11,32 @@ This is a factual, ongoing record; pending human reviews are not claimed as comp
 - UCI source: the locally retained ignored archive hashes to `f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a`; the expected hash and source notes are in `553626e`. Independent owner source, rights and predictor timing review remains pending; the timing of `number_diagnoses` is not established by its source description.
 
 Existing checkpoint submission and instructor feedback are owner-reported; receipt and access remain unverified. No external utility participants were recruited, no owner-only T041/V11 evaluation has been performed, and no scientific gate is approved by this note.
+
+## 2026-12-03 — Claude Code completion session
+
+Claude Code (repository-aware, running commands) built T027 tests, T028–T033,
+T041 technical checks, T017–T021, T024–T025, T034–T035 and these documents,
+committing and pushing after each step (see `git log`, from `6cafb65` on). The
+owner was asked once, about evaluation sequencing (`spec-deviations.md`).
+
+Verification and failures worth showing:
+
+- **Red CI that passed locally.** From `6cafb65`, 17 GitHub Actions runs failed
+  while local tests passed. `download_source` bound its cache path as a default
+  argument, so a test override was ignored; locally a cached UCI zip hid it, in
+  CI the test tried the network and the no-network guard stopped it. The agent
+  did not check CI until later in the session. Fixed in `88a2b84`; CI green.
+- **Unreadable reliability diagram.** Headless tests passed, but a real-browser
+  screenshot showed the x-axis stretched to about −1.5…2.4 (`scaleanchor`
+  without `constrain`). Fixed in `a090d5b`.
+- **Export privacy gap.** Review found an unmapped identifier-like column could
+  put one row per record into "aggregate" exports; the first fix still failed
+  its own new test (counts summed across cohorts) before being corrected
+  (`ea09dba`).
+- **Independent numbers.** `scripts/verify_core.py` recomputes counts, bins,
+  Brier, AUROC and stress results without the app's functions: 729 checks, 0
+  failures.
+- **Clean clone** at `88a2b84`: new virtual environment, 288 tests passed, fresh
+  UCI download regenerated all four demo artifacts byte-identically.
+
+Owner review of all of this remains pending.
