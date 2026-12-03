@@ -92,3 +92,51 @@ def build_calibration_figure(tables: list[dict]) -> go.Figure:
                              "scaleanchor": "x", "scaleratio": 1},
                       legend={"orientation": "h", "y": -0.2}, height=480)
     return fig
+
+
+def _grouped_bars(x, series, *, title, x_title, y_title) -> go.Figure:
+    fig = go.Figure([go.Bar(name=name, x=x_values, y=y_values, customdata=custom,
+                            hovertemplate="%{x}<br>%{y:.4f}<br>%{customdata}<extra></extra>")
+                     for name, x_values, y_values, custom in series])
+    fig.update_layout(title=title, barmode="group", xaxis={"title": x_title, "type": "category",
+                      "categoryorder": "array", "categoryarray": x},
+                      yaxis={"title": y_title}, legend={"orientation": "h", "y": -0.3}, height=480)
+    return fig
+
+
+def build_subgroup_figure(tables: list[dict], levels: list[str]) -> go.Figure:
+    """Observed prevalence and mean predicted risk for the chosen levels only."""
+    series = []
+    for table in tables:
+        rows = [r for r in table["rows"] if r["group"] in levels]
+        for key, label in (("prevalence", "observed prevalence"),
+                           ("mean_predicted_risk", "mean predicted risk")):
+            series.append((f"{table['cohort']}: {label}", [r["group"] for r in rows],
+                           [r[key].value for r in rows],
+                           [f"n={r['n']}, events={r['events']}" for r in rows]))
+    return _grouped_bars(levels, series, title="Subgroup event rate and mean predicted risk",
+                         x_title="Subgroup level", y_title="Proportion")
+
+
+def build_histogram_figure(item: dict) -> go.Figure:
+    """Pre-aggregated shared-bin proportions computed from all finite values."""
+    edges = item["histogram"]["edges"]
+    mids = [(a + b) / 2 for a, b in zip(edges[:-1], edges[1:])]
+    fig = go.Figure([go.Bar(name=side.title(), x=mids, y=item["histogram"][side], opacity=0.6,
+                            width=[b - a for a, b in zip(edges[:-1], edges[1:])])
+                     for side in ("reference", "evaluation")])
+    fig.update_layout(title=f"Distribution: {item['feature']}", barmode="overlay",
+                      xaxis={"title": item["feature"]},
+                      yaxis={"title": "Proportion of finite values"},
+                      legend={"orientation": "h", "y": -0.3}, height=420)
+    return fig
+
+
+def build_category_figure(item: dict, limit: int = 30) -> go.Figure:
+    shown = sorted(item["categories"], key=lambda c: -(c["reference_proportion"]
+                   + c["evaluation_proportion"]))[:limit]
+    names = [c["category"] for c in shown]
+    series = [(side.title(), names, [c[f"{side}_proportion"] for c in shown],
+               [f"count={c[f'{side}_count']}" for c in shown]) for side in ("reference", "evaluation")]
+    return _grouped_bars(names, series, title=f"Category proportions: {item['feature']}",
+                         x_title=item["feature"], y_title="Proportion of rows")
