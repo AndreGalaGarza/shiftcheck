@@ -19,3 +19,12 @@ core check (`core-verification.md`) and before the owner's evaluation, which
 remains **required** on the final version (`utility-evaluation.md`, currently
 NOT RUN). Accepted risk: a core defect found then may require rework. The
 frozen SPEC is unchanged. No instructor approval is asserted.
+
+## Implementation notes (no change to the statistical method)
+
+- scikit-learn 1.9.1 deprecates `penalty="l2"`; the same L2 model (C = 1) is
+  specified as `l1_ratio=0.0` with the `lbfgs` solver. It converged (35
+  iterations, limit 1000).
+- With seven numeric predictors plus age (eight predictors, per the deviation
+  above), PLAN text mentioning "eight numeric predictors" does not apply.
+- The suggested `demo.py` loads files only; offline training lives in `scripts/`.

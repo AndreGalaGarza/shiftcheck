@@ -1,37 +1,33 @@
-# UCI source data dictionary and discharge-timing review (T026 — DRAFT, unverified)
+# Data dictionary and source credit
 
-Status: **owner timing review pending.** The official UCI page and the linked
-[Strack et al. (2014) Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC3996476/)
-were consulted. They describe encounter-based lab, procedure and medication counts
-and prior-year visit counts; the diagnosis count is described as diagnoses entered
-into the system, without explicitly establishing availability at discharge. The
-timing assessments below remain provisional and need owner V7 review.
-The downloaded archive contains all nine predictor columns, ten age bands from
-`[0-10)` through `[90-100)`, and `readmitted` codes `<30`, `>30`, `NO`.
-Missing-symbol handling remains to be verified.
+## Source and license
+Clore, J., Cios, K., DeShazo, J., & Strack, B. (2014). *Diabetes 130-US
+Hospitals for Years 1999-2008* [Dataset]. UCI Machine Learning Repository.
+<https://doi.org/10.24432/C5230J>. Licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) (license
+statement re-read on the official UCI page on 2026-12-03). **Changes made:** one
+encounter per patient selected; columns reduced; outcome recoded; patients
+partitioned; model predictions added; synthetic row IDs; an age-weighted subset
+constructed. The MIT license in `LICENSE` does not cover `data/`.
 
-## Outcome (SPEC §3.1)
-`readmitted`: expected codes `<30` (→ `y_true=1`), `>30` and `NO` (→ 0). Any other value
-must be rejected. Prediction time: hospital discharge.
-
-## Predictors (SPEC §3.3)
-| Column | Proposed timing assessment (UNVERIFIED) |
+## Bundled files (`data/`)
+| Column | Meaning |
 |---|---|
-| `age` | Registration/demographic; known at discharge. Source format believed to be 10-year intervals such as `[0-10)`…`[90-100)`; missing marker believed `?` — confirm. |
-| `time_in_hospital` | Length of stay; known at discharge (not before). Acceptable under discharge-time prediction. |
-| `num_lab_procedures` | Count during encounter; known at discharge. |
-| `num_procedures` | Count during encounter; known at discharge. |
-| `num_medications` | Count during encounter; known at discharge. |
-| `number_outpatient` | Prior-year visits before encounter; confirm definition. |
-| `number_emergency` | Prior-year visits before encounter; confirm definition. |
-| `number_inpatient` | Prior-year visits before encounter; confirm definition. |
-| `number_diagnoses` | Diagnoses entered at encounter; confirm it is final at discharge. |
+| `row_id` | Synthetic deterministic ID (`ref-`, `cmp-`); not a source identifier, not formal anonymization |
+| `y_true` | 1 if source `readmitted == "<30"`, 0 for `">30"` or `"NO"` |
+| `y_prob` | Predicted probability from the frozen development-only logistic model |
+| `age` | 10-year interval such as `[60-70)`; missing would be `Unknown` |
+| `race`, `gender` | Subgroup evaluation only, **not predictors**; blank = source `?`; `gender` may be `Unknown/Invalid` |
+| `time_in_hospital` | Length of stay, days |
+| `num_lab_procedures`, `num_procedures`, `num_medications` | Counts during the encounter |
+| `number_outpatient`, `number_emergency`, `number_inpatient` | Visits in the year before the encounter |
 
-Subgroup-only (not predictors): `race`, `gender` (missing marker believed `?`;
-`gender` may include an `Unknown/Invalid` level — confirm).
-Never predictors: `encounter_id`, `patient_nbr`, `readmitted`, race, gender.
+`demo_manifest.json` records source checksum, rules, seed, package versions,
+model settings, cohort sizes, prevalence, age composition and file hashes.
 
-## Open items for owner
-- Confirm each row above against the official dictionary; any timing violation must be
-  reported as a proposed deviation, not silently kept.
-- Confirm license and redistribution scope before any demo CSV is committed.
+## Predictor timing
+Prediction time is hospital discharge. The eight predictors are read from the
+UCI variable descriptions and Strack et al. (2014), Table 1, as encounter
+counts or prior-year history available by discharge. This is a documented
+assumption; **independent owner review (V7) is still pending.**
+`number_diagnoses` is excluded (see `spec-deviations.md`).
