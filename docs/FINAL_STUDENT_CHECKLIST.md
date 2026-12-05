@@ -23,9 +23,11 @@ Expect: clean `main`, SPEC hash starting `d8b9c135`, all tests passing, CI succe
   ______  (do not resubmit) Decision: ______
 
 ## Step 1. Email the instructor (10 min, do first)
-Edit and send `docs/INSTRUCTOR_EMAIL.md`. A request to restore
-`number_diagnoses` changes every demo number, so repeat Steps 2–7 if it happens.
-- Sent: ______  Reply: ______  Action taken: ______
+Predictor question resolved: the instructor's reply is recorded in
+`docs/INSTRUCTOR_EMAIL.md` (reported 2026-12-05). No email action is needed. A
+request to restore `number_diagnoses` would change every demo number, so repeat
+Steps 2–7 if it ever happens.
+- Sent: ______  Reply: recorded (owner-reported, 2026-12-05)  Action taken: none; eight-predictor model retained
 
 ## Step 2. UCI source review, V7 (30 min)
 Read `docs/uci-provenance-review.md`, open the UCI page and Strack et al. Table 1
@@ -44,7 +46,7 @@ only, weight 3 for age 60+, half without replacement.
 - Your SHA-256: ______  Four files identical: ______
 - License and attribution acceptable: ______
 - Predictor timing (also fill the table in the review document): ______
-- `number_diagnoses` position: ______
+- `number_diagnoses` position: resolved — omitted; eight-predictor model retained per owner-approved deviation (2026-12-02) and reported instructor reply (2026-12-05); see `spec-deviations.md`
 - **V7** decision: ______
 
 ## Step 3. Manual app checks, V1–V6 and V8 (45–60 min)

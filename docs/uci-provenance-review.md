@@ -72,9 +72,10 @@ completed after discharge, so the final count may not exist at discharge.
 Assessment: **do not restore on current evidence.** Availability cannot be
 verified, which §3.3 requires; restoring it risks using later information.
 Omitting it still departs from the approved nine-predictor list (D7), and the
-owner's approval does not establish the instructor's. Whether instructor
-approval is formally required is not settled by the documents, so ask
-(`INSTRUCTOR_EMAIL.md`). No with-versus-without model comparison was run:
+owner's approval does not establish the instructor's. The instructor's
+reply (reported 2026-12-05) resolved the predictor question; the model retains
+the eight predictors (`spec-deviations.md`, `INSTRUCTOR_EMAIL.md`). Discharge
+availability of `number_diagnoses` remains unverified. No with-versus-without model comparison was run:
 choosing predictors by held-out performance would be post hoc selection.
 
 **If restoration is directed** (decide before your utility evaluation, because

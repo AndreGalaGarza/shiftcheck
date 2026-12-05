@@ -21,6 +21,8 @@ Thank you,
 [Your name and uniqname]
 
 ---
-Not sent by the agent. Date sent: ____  Reply date: ____  Reply (verbatim):
+Not sent by the agent. Date sent: ____  Reply date: ____  Reply (summary; verbatim text not published in this public repository):
 
-____
+The instructor replied that original-proposal requirements need not all be met, and that projects are assessed on novelty or practical utility and the complexity of the final outcome.
+
+Resolution: the predictor question is closed; the eight-predictor demo model is retained. This reply is not verification of predictor availability at discharge. See `spec-deviations.md`.

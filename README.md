@@ -72,7 +72,7 @@ cohort is **not** temporal drift or external validation.
   checkpoint evidence; [`docs/FINAL_STUDENT_CHECKLIST.md`](docs/FINAL_STUDENT_CHECKLIST.md):
   owner steps (pending)
 - [`docs/spec-deviations.md`](docs/spec-deviations.md): `number_diagnoses`
-  omitted; feature sequencing changed with owner authorization
+  omitted and retained as eight predictors per owner approval and the reported instructor reply (2026-12-05); feature sequencing changed with owner authorization
 - [`docs/agentic-evidence.md`](docs/agentic-evidence.md): agentic development record
 
 Tests use small synthetic fixtures and the committed demo files, make no network

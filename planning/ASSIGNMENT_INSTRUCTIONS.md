@@ -128,6 +128,10 @@ For this project, AI use is not merely allowed — it is **required and unrestri
 - **Understand what you ship.** You must be able to explain how your artifact works and how you checked that it works correctly. The video presentation is where you demonstrate this.
 - **Respect others’ work.** Follow licenses of any code or data you build on, and credit them in your README.
 
+## Recorded instructor decisions
+
+- **Original-proposal requirements (owner-reported, 2026-12-05):** The instructor confirmed there is no obligation to meet each requirement in the original proposal; final projects are assessed on novelty or practical utility and the complexity of the final outcome. Recorded in `INTERVIEW_DECISIONS.md` (PC-07) and `docs/spec-deviations.md`.
+
 ## Questions?
 
 Post on Piazza (tag: `project`), come to office hours, or email <hmkang@umich.edu> with “BIOSTAT615” in the subject line. Proposal feedback is the main mechanism for calibrating your scope — use it.
