@@ -178,15 +178,16 @@ the original comparison and the (−1,1), (0,2) results with the app too.
 
 | | n | events | prevalence | mean risk | Brier | AUROC | age 60+ |
 |---|---|---|---|---|---|---|---|
-| Reference | 14,304 | | | | 0.065511 | 0.653044 | |
-| Original | 14,304 | | 7.22% | | 0.065356 | 0.638525 | |
-| Age-enriched | 7,152 | | 7.80% | 0.076153 | 0.069777 | 0.638024 | |
+| Reference | 14,304 | 1,034† | 7.23%† | | 0.065511 | 0.653044 | 67.1%† |
+| Original | 14,304 | 1,033† | 7.22% | | 0.065356 | 0.638525 | 66.8%† |
+| Age-enriched | 7,152 | 558† | 7.80% | 0.076153 | 0.069777 | 0.638024 | 81.9%† |
 
-(Owner-reported 2026-12-15 from screenshots and independent numbers; blank cells were not reported by the owner. The age-enriched cohort is a subset overlapping the original comparison; each is compared with the independent reference, not with the other.)
+(Owner-reported 2026-12-15 from screenshots and independent numbers; † = agent-computed from the committed CSVs, not an owner observation; blank cells were not reported. The age-enriched cohort is a subset overlapping the original comparison; each is compared with the independent reference, not with the other.)
 
 2. Switch to the age-enriched comparison. Old results disappeared? **Yes (owner-reported)**
 3. **Run Evaluation**. Reference values and bin intervals unchanged? **Owner-reported: 10 shared reference-derived bins, reference values unchanged**
-   Bin counts sum to n? **Yes: 14,304 and 7,152 (calibration screenshot)**  Overlap/artificial labels clear? **Not separately reported by the owner**
+   Bin counts sum to n? **Yes: 14,304 and 7,152 (calibration screenshot)**  Overlap/artificial labels clear? **Not separately reported by the owner; agent-verified: `app.py:492-493` shows the ARTIFICIAL COHORT / overlap text, and `tests/test_integration.py` exercises the age-enriched run**
+   *Agent-computed from the committed demo CSVs (not owner observations):* events 1,034 / 1,033 / 558; prevalence 7.23% / 7.22% / 7.80%; age 60+ 67.1% / 66.8% / 81.9% (reference / original / age-enriched).
 4. My evidence-based comparison (no clear difference is acceptable):
    **Owner-authored (after conceptual feedback from ChatGPT), verbatim:** "In the age-enriched cohort, the Brier score increased slightly from 0.0654 to 0.0698. The AUROC was 0.6385 in the original cohort and 0.6380 in the age-enriched cohort, making it virtually unchanged. The observed prevalence in the age-enriched cohort increased slightly from 7.22% to 7.80%. Since the confidence intervals for the performance difference both include zero, we cannot conclusively establish deterioration from the reference cohort to either of the evaluation cohorts."
 5. Limitation: overlapping subset, constructed (artificial) enrichment, no temporal claim.   Screenshots: held by owner (path not recorded).   Status: **PASS (owner-reported)**
@@ -238,7 +239,9 @@ bundled demo on 2026-12-03; that is not your check). In a private window, run
 both demo scenarios, confirm the privacy warning, and compare a few values with
 your local run. In the Streamlit Cloud settings, confirm the app deploys
 `main` / `app.py` with Python 3.11.
-- Private-window result: ______  Branch/Python confirmed: ______
+- Private-window result: **Owner-reported 2026-12-15 on the public app:** original held-out comparison, Performance tab: reference AUROC 0.6530 [0.6356, 0.6694], Brier 0.0655 [0.0620, 0.0689], prevalence 0.0723 [0.0682, 0.0766], average precision 0.1392, log-loss 0.2497 (ChatGPT compared a screenshot with the expected values). Age-enriched, (a,b)=(-1,1): AUROC 0.638024 before and after, Brier 0.069777 → 0.072681, mean risk 0.076153 → 0.030168, both stress calibration tables show numeric 95% Wilson intervals for all ten occupied bins, diagram shows the bars (screenshot).
+- Python 3.11 in Streamlit Community Cloud settings: **owner confirmed**. Branch / entry point: **not established by the owner** (dashboard did not show them).
+- Agent evidence (read-only, no redeploy): public repo `AndreGalaGarza/shiftcheck`, default branch `main`; a push-event webhook to `share.streamlit.io` is active and its last 8 deliveries (latest 2026-12-15 22:00 UTC) all returned HTTP 200, which shows the repository association but not which branch or entry point is deployed. The public app already shows the stress-table fix `9324546`, which exists on both `phase2-stats` and `main`; `main` (`c56ee67`) has a tree identical to `phase2-stats` at the merge, so behaviour is the same either way. **Not verified:** the exact deployed branch, entry point and commit. README states `main` / `app.py` as the intended configuration.
 
 ## Step 7. Video, V10 (1–2 h)
 Follow `docs/VIDEO_OUTLINE.md`.

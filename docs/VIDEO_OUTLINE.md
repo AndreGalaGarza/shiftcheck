@@ -20,3 +20,19 @@ numbers if the data or model changes.
 Before upload: 30-second audio test; watch the whole file; length 5–10 minutes;
 captions reviewed; no personal data, tokens or notifications visible; link opens
 in a private window.
+
+## Reference material for recording (facts only; narration is yours)
+
+**Open before recording:** the public app <https://shiftcheck.streamlit.app/> (private window); the repository <https://github.com/AndreGalaGarza/shiftcheck> and its Actions page (latest run on `main` should be green); `README.md`, `docs/limitations.md`, `AI_USAGE.md`, `docs/agentic-evidence.md`, `docs/agentic_tutorial.md`, `docs/simulation/INTERPRETATION.md`, `docs/FINAL_STUDENT_CHECKLIST.md`. Test files for the unlabeled two-dataset demo are in `tests/fixtures/` (`mixed_reference.csv`, `unlabeled_features.csv`; synthetic). Nothing needs secrets, tokens or personal data; hide browser notifications and any other tabs.
+
+**Your own words are required for:** each "My observation" blank, how you checked the numbers, and the lessons. Course requirement (assignment text): you must be able to explain how the artifact works and how you checked it; disclose the real workflow, including what went wrong.
+
+**Your recorded interpretations (owner-authored after conceptual feedback from ChatGPT; checklist Step 4 has the verbatim text):** U-C: Brier 0.0654 → 0.0698, AUROC 0.6385 vs 0.6380, prevalence 7.22% → 7.80%, intervals for the differences include zero, so no deterioration is established. U-S: with (−1,1) and (0,2) Brier rose, AUROC stayed 0.638024, mean risk fell. Say it as: a higher Brier score and a curve farther from the diagonal *indicate* worse performance and calibration (they are not the cause), and the stress settings are artificial.
+
+**Minimal truthful statement on verification and AI help:** "I ran the acceptance checks myself in the app and with a prepared script, did the arithmetic for the first calibration bin (47/1431), and checked the public deployment. ChatGPT guided the sequence, inspected the screenshots and exported files I gave it, and helped filter the reference file; Claude Code and Codex wrote and tested the code, and the 729-check script and CI are automated." Do not say you did every check without AI help.
+
+**Agentic lessons available (all real, in `docs/agentic-evidence.md`):** CI red for 17 runs while local tests passed; unreadable reliability-diagram axes that only a real browser showed; a test that wrongly demanded a seeded 95% interval cover the truth; a display bug (N/A Wilson intervals in the stress tables) found by your own check and fixed with a test (`9324546`).
+
+**Timing check:** the table above sums to about 9:15 with a single pass; aim for 8 minutes, below the 10-minute limit. Verified facts: the 5–10 minute length requirement and the course note that videos are shared with classmates (assignment document).
+
+**Disclosure to state in the video:** the assignment asks for an honest account of the real workflow; repeat the tool list from `AI_USAGE.md` (Claude Code, Codex, ChatGPT, do-all) and say what you personally did versus what AI did.
