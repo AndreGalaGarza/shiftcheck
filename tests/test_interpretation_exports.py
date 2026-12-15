@@ -73,7 +73,7 @@ def test_exports_complete_safe_and_aggregate():
     files = export_aggregate_tables(_analysis(), SETTINGS)
     assert set(files) == {"overall_metrics.csv", "calibration_bins.csv", "subgroup_metrics.csv",
                           "numeric_shift.csv", "categorical_shift.csv", "findings_and_warnings.csv",
-                          "settings_manifest.csv"}
+                          "settings_manifest.csv", "extended_metrics.csv"}
     for data in files.values():
         rows = _rows(data)
         assert rows and rows[0]["run_id"] == "r1" and rows[0]["scenario"].startswith("'=")

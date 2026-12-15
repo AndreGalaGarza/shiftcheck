@@ -87,10 +87,69 @@ def export_aggregate_tables(analysis: dict, settings: dict) -> dict[str, bytes]:
                 "effective_bins": table["edges"]["effective_bins"]}
         if not table["bins"]:
             bin_rows.append({**base, "status": table["status"], "reason": table["reason"]})
-        bin_rows += [{**base, **r} for r in table["bins"]]
+        bin_rows += [{**base, **r, "rate_lower_wilson95": r.get("rate_lower"),
+                      "rate_upper_wilson95": r.get("rate_upper")} for r in table["bins"]]
     files["calibration_bins.csv"] = _csv(
         lead + ["cohort", "data_kind", "requested_bins", "effective_bins", "bin", "lower", "upper",
-                "interval", "n", "events", "mean_predicted", "observed_rate", "status", "reason"], bin_rows)
+                "interval", "n", "events", "mean_predicted", "observed_rate", "rate_lower_wilson95",
+                "rate_upper_wilson95", "status", "reason"], bin_rows)
+
+    ext_rows = []
+    for part in analysis["cohorts"]:
+        ext = part.get("extended")
+        if not ext:
+            continue
+        cohort = part["summary"]["cohort"]
+        boot = ext["bootstrap"]
+        for key in ("auroc", "brier", "prevalence"):
+            i = ext["intervals"][key]
+            ext_rows.append({**run, "cohort": cohort, "data_kind": "actual", "statistic": key,
+                             "estimate": i["point"], "lower": i["lower"], "upper": i["upper"],
+                             "level": i["level"], "method": i["method"], "resamples": i["b"],
+                             "seed": i["seed"], "failed_resamples": i["n_failed"],
+                             "status": i["status"], "reason": i["reason"]})
+        for key in ("calibration_in_the_large", "calibration_intercept", "calibration_slope"):
+            e = ext["calibration_fit"][key]
+            ext_rows.append({**run, "cohort": cohort, "data_kind": "actual", "statistic": key,
+                             "estimate": e["value"], "lower": e["lower"], "upper": e["upper"],
+                             "level": e["level"], "method": e["method"], "status": e["status"],
+                             "reason": e["reason"], "n_used": ext["calibration_fit"]["n_used"],
+                             "n_excluded_endpoint": ext["calibration_fit"]["n_excluded_endpoint"]})
+        for key in ("average_precision", "log_loss"):
+            m = ext["extra"][key]
+            ext_rows.append({**run, "cohort": cohort, "data_kind": "actual", "statistic": key,
+                             "estimate": m.value, "status": m.status.value, "reason": m.reason,
+                             "prevalence_baseline": ext["extra"]["prevalence_baseline"]})
+    contrasts = analysis.get("contrasts")
+    if contrasts and contrasts["status"] == "valid":
+        for r in contrasts["rows"]:
+            ext_rows.append({**run, "cohort": "Evaluation minus Reference", "data_kind": "actual",
+                             "statistic": r["label"], "estimate": r["point"], "lower": r["lower"],
+                             "upper": r["upper"], "level": r["level"], "method": r["method"],
+                             "resamples": r["b"], "seed": r["seed"], "failed_resamples": r["n_failed"],
+                             "status": r["status"], "reason": r["reason"]})
+    elif contrasts:
+        ext_rows.append({**run, "cohort": "Evaluation minus Reference", "data_kind": "actual",
+                         "statistic": "differences", "status": "unavailable", "reason": contrasts["reason"]})
+    if stress:
+        for side, kind in (("original", "original"), ("distorted", "simulated (artificial)")):
+            block = stress["extended"][side]
+            for key in ("calibration_in_the_large", "calibration_intercept", "calibration_slope"):
+                e = block["calibration_fit"][key]
+                ext_rows.append({**run, "cohort": "Evaluation stress", "data_kind": kind, "a": stress["a"],
+                                 "b": stress["b"], "statistic": key, "estimate": e["value"],
+                                 "lower": e["lower"], "upper": e["upper"], "level": e["level"],
+                                 "method": e["method"], "status": e["status"], "reason": e["reason"]})
+            for key in ("average_precision", "log_loss"):
+                m = block["extra"][key]
+                ext_rows.append({**run, "cohort": "Evaluation stress", "data_kind": kind, "a": stress["a"],
+                                 "b": stress["b"], "statistic": key, "estimate": m.value,
+                                 "status": m.status.value, "reason": m.reason})
+    if ext_rows:
+        files["extended_metrics.csv"] = _csv(
+            lead + ["cohort", "data_kind", "a", "b", "statistic", "estimate", "lower", "upper", "level",
+                    "method", "resamples", "seed", "failed_resamples", "n_used", "n_excluded_endpoint",
+                    "prevalence_baseline", "status", "reason"], ext_rows)
 
     group_rows = []
     for table in analysis.get("subgroups") or []:
