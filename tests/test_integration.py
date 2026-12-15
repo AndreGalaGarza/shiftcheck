@@ -65,7 +65,7 @@ def test_demo_journey_supporting_results_match_independent_arithmetic(app_path):
             assert row["brier"].value == pytest.approx(brier_score_loss(part.y_true, part.y_prob), abs=1e-12)
             if part.y_true.nunique() == 2:
                 assert row["auroc"].value == pytest.approx(roc_auc_score(part.y_true, part.y_prob), abs=1e-12)
-    assert len(_downloads(at)) == 8  # 7 tables + extended_metrics.csv
+    assert len(_downloads(at)) == 9  # 7 tables + extended_metrics.csv + HTML report
     codes = {f["code"] for f in res["findings"]}
     assert {"CONSTRUCTED_SHIFT", "SHIFT_KS", "SHIFT_TVD", "ARTIFICIAL_BRIER"} <= codes
     files = export_aggregate_tables(res, res["settings"])
@@ -105,7 +105,7 @@ def test_standalone_journey_many_groups_missing_and_chart_filter(app_path):
     assert len(at.session_state["standalone_result"]["subgroups"][0]["rows"]) == 22
     exported = export_aggregate_tables(res, res["settings"])
     assert all(b"person" not in data for data in exported.values())
-    assert "numeric_shift.csv" not in exported and len(_downloads(at)) == len(exported)
+    assert "numeric_shift.csv" not in exported and len(_downloads(at)) == len(exported) + 1  # + HTML report
 
 
 def test_numeric_subgroup_requires_explicit_declaration(app_path):
@@ -156,7 +156,7 @@ def test_unlabeled_comparison_journey(app_path, fixture_dir, features_only):
     assert prediction["status"] == ("unavailable" if features_only else "valid")
     assert {c["feature"] for c in res["shift"]["categorical"]} >= {"race", "gender"}
     assert "id" not in res["features"]
-    assert len(_downloads(at)) == 8  # 7 tables + extended_metrics.csv
+    assert len(_downloads(at)) == 9  # 7 tables + extended_metrics.csv + HTML report
 
 
 def test_labeled_comparison_journey(app_path, fixture_dir):

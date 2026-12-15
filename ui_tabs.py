@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from shiftcheck.exports import export_aggregate_tables
+from shiftcheck.report import build_html_report
 from shiftcheck.plots import (build_category_figure, build_histogram_figure, build_pr_figure,
                               build_subgroup_figure)
 
@@ -117,6 +118,9 @@ def show_downloads(res) -> None:
     for finding in res["findings"]:
         st.text(f"• {finding['text']}")
     run = res["settings"]["run_id"]
+    st.download_button("Download analysis report (HTML)", build_html_report(res, res["settings"]),
+                       file_name=f"shiftcheck_{run}_report.html", mime="text/html", key=f"dl_{run}_report",
+                       on_click="ignore")
     for name, data in export_aggregate_tables(res, res["settings"]).items():
         st.download_button(f"Download {name}", data, file_name=f"shiftcheck_{run}_{name}",
                            mime="text/csv", key=f"dl_{run}_{name}", on_click="ignore")

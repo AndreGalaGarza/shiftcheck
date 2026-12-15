@@ -76,6 +76,9 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
 
 
 
+MAX_CURVE_POINTS = 400
+
+
 def build_calibration_figure(tables: list[dict]) -> go.Figure:
     """Draw aggregate occupied-bin points with a perfect-calibration diagonal."""
     fig = go.Figure()
@@ -165,13 +168,18 @@ def build_category_figure(item: dict, limit: int = 30) -> go.Figure:
 def build_pr_figure(curve: dict, ap: float | None, *, cohort: str) -> go.Figure:
     """Precision-recall curve with the prevalence (no-skill) baseline."""
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=curve["recall"], y=curve["precision"], mode="lines",
+    recall, precision = curve["recall"], curve["precision"]
+    thinned = len(recall) > MAX_CURVE_POINTS
+    if thinned:  # display only: evenly spaced points, endpoints kept; statistics use all rows
+        keep = sorted(set(round(i * (len(recall) - 1) / (MAX_CURVE_POINTS - 1)) for i in range(MAX_CURVE_POINTS)))
+        recall, precision = [recall[i] for i in keep], [precision[i] for i in keep]
+    fig.add_trace(go.Scatter(x=recall, y=precision, mode="lines",
                              name=f"{cohort}" + ("" if ap is None else f" (AP {ap:.3f})"),
                              line={"shape": "hv"}))
     fig.add_trace(go.Scatter(x=[0, 1], y=[curve["baseline"]] * 2, mode="lines",
                              name=f"Prevalence baseline ({curve['baseline']:.3f})",
                              line={"dash": "dash", "color": "gray"}, hoverinfo="skip"))
-    fig.update_layout(title="Precision-recall curve", xaxis={"title": "Recall", "range": [0, 1]},
+    fig.update_layout(title="Precision-recall curve" + (" (display thinned to evenly spaced points)" if thinned else ""), xaxis={"title": "Recall", "range": [0, 1]},
                       yaxis={"title": "Precision", "range": [0, 1.02]},
                       legend={"orientation": "h", "y": -0.25}, height=420)
     return fig
