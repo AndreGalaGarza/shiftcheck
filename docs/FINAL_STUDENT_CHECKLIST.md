@@ -81,9 +81,9 @@ From Windows, the folder is under `\\wsl$\<distribution>\tmp\sc`.
 
 | Check | Do | Expect | Observed | Decision |
 |---|---|---|---|---|
-| V1 invalid | Standalone with `invalid_prob_out_of_range`, `invalid_label_partial`, `invalid_duplicate_headers` | Each rejected with counts or column name; Run unavailable | | |
-| V1 labels | `string_labels_needs_positive`; then set **Positive-event label** `yes` | Blocked until chosen; then 2 events, 2 non-events | | |
-| V1 stale/session | Run `binary_labeled`, move bins slider; also open a second browser tab | Results disappear; second tab is empty | | |
+| V1 invalid | Standalone with `invalid_prob_out_of_range`, `invalid_label_partial`, `invalid_duplicate_headers` | Each rejected with counts or column name; Run unavailable | Owner-reported 2026-12-15: all three rejected (2 values outside [0,1]; 1 missing/blank label; duplicate column 'age'); Run unavailable | PASS (owner-reported) |
+| V1 labels | `string_labels_needs_positive`; then set **Positive-event label** `yes` | Blocked until chosen; then 2 events, 2 non-events | Owner-reported 2026-12-15: blocked until positive label chosen; with 'yes', 2 events and 2 non-events | PASS (owner-reported) |
+| V1 stale/session | Run `binary_labeled`, move bins slider; also open a second browser tab | Results disappear; second tab is empty | Owner-reported 2026-12-15: results shown after Run, disappeared on moving bins slider; second tab had no file or results | PASS (owner-reported) |
 | V2 | Standalone `binary_labeled`; `auc_ties`; `one_class_negative` | Brier 0.225, AUROC 0.750 (check Brier by hand); AUROC 0.500; Brier 0.075, AUROC N/A, no ROC | | |
 | V3 | `v3_tied`; `endpoints` | 1 effective bin with warning; bins `[0,1)` n=2 and `[1,1]` n=2 | | |
 | V4 | `v4_groups`, **Subgroup variable** `g` | 22 rows incl. Unknown/Missing; n sums to 43; >20 and small-group warnings; chart filter leaves table intact; sort works | | |
