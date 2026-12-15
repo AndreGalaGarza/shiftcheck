@@ -29,7 +29,7 @@ Expect: clean `main`, SPEC hash starting `d8b9c135`, all tests passing, CI succe
 - Date: ______  Commit: ______  Manifest hash: ______
 - Test summary line: ______  CI result: ______
 - **V0** (repo and November 23 checkpoint). Checkpoint receipt / Doc access seen?
-  ______  (do not resubmit) Decision: ______
+  **Yes** (owner-reported 2026-12-15: receipt seen, submitted Nov 23, 2026 4:09 PM; Doc shared with hmkang@umich.edu as Commenter) (do not resubmit) Decision: **V0 accepted by owner (reported in chat; the agent did not see Canvas)**
 
 ## Step 1. Email the instructor (10 min, do first)
 Predictor question resolved: the instructor's reply is recorded in
