@@ -52,11 +52,12 @@ Also read `scripts/demo_cohort.py` and `scripts/demo_model.py`: target mapping,
 one random encounter per patient before splitting, 60/20/20, fit on development
 only, weight 3 for age 60+, half without replacement.
 
-- Your SHA-256: ______  Four files identical: ______
-- License and attribution acceptable: ______
-- Predictor timing (also fill the table in the review document): ______
+- Your SHA-256: **f82ac129da2ddd2299391ff6fbae3a6a58b3edcf59ac9d7bd480c00fe453112a (owner-run download, matches)**  Four files identical: **yes — reference, original comparison, age-shift comparison, manifest (owner-run)**
+- License and attribution acceptable: **Owner confirmed CC BY 4.0 on the UCI page; README and data dictionary credit, DOI, original authors and the code-vs-data licence distinction reviewed (owner-reported 2026-12-15)**
+- Predictor timing: **Owner reviewed Strack et al. Table 1 and the timing assessment; explicitly accepts all eight retained predictors as plausibly available at discharge, subject to the documented recording assumptions (owner-reported 2026-12-15)**
 - `number_diagnoses` position: resolved — omitted; eight-predictor model retained per owner-approved deviation (2026-12-02) and reported instructor reply (2026-12-05); see `spec-deviations.md`
-- **V7** decision: ______
+- Code review: owner inspected cohort selection (one random encounter per patient, outcome not used), stratified 60/20/20 partition, preprocessing, model fit and the `build_demo.py` caller; development-only fitting confirmed by `pipeline = demo_model.fit_development(frames["development"])`. The `SEED = 42` constant (`scripts/demo_model.py:23`) was not shown to the owner; agent verified it automatically (also `"seed": 42` in `data/demo_manifest.json`).
+- **V7** decision: **PASS (owner-reported 2026-12-15; seed constant agent-verified)**
 
 ## Step 3. Manual app checks, V1–V6 and V8 (45–60 min)
 Launch (leave running; open <http://localhost:8501>):
@@ -169,24 +170,26 @@ PY
 Spot-check at least one bin by your own separate filter or spreadsheet. Compare
 the original comparison and the (−1,1), (0,2) results with the app too.
 
-- Largest difference: ______  Hand spot-check: ______
-- Status: ______  Notes: ______
+- Largest difference: **0.0 (owner ran the prepared checker; tolerance 1e-12)**  Hand spot-check: **bin 0: n=1431, events=47, mean predicted ≈ 0.03857991, observed rate ≈ 0.03284416. The owner personally computed 47/1431 = 0.03284416491 and confirmed agreement. The filtering of `demo_reference.csv` and comparison with the export was ChatGPT-assisted, not performed by the owner.**
+- Status: **PASS (owner-reported; bin filter ChatGPT-assisted)**  Notes: owner ran age-enriched, 10 bins, identity.
 
 ### U-C cohort comparison
 1. **Original held-out comparison**, bins 10, **Run Evaluation**. Record:
 
 | | n | events | prevalence | mean risk | Brier | AUROC | age 60+ |
 |---|---|---|---|---|---|---|---|
-| Reference | | | | | | | |
-| Original | | | | | | | |
-| Age-enriched | | | | | | | |
+| Reference | 14,304 | | | | 0.065511 | 0.653044 | |
+| Original | 14,304 | | 7.22% | | 0.065356 | 0.638525 | |
+| Age-enriched | 7,152 | | 7.80% | 0.076153 | 0.069777 | 0.638024 | |
 
-2. Switch to the age-enriched comparison. Old results disappeared? ______
-3. **Run Evaluation**. Reference values and bin intervals unchanged? ______
-   Bin counts sum to n? ______  Overlap/artificial labels clear? ______
+(Owner-reported 2026-12-15 from screenshots and independent numbers; blank cells were not reported by the owner. The age-enriched cohort is a subset overlapping the original comparison; each is compared with the independent reference, not with the other.)
+
+2. Switch to the age-enriched comparison. Old results disappeared? **Yes (owner-reported)**
+3. **Run Evaluation**. Reference values and bin intervals unchanged? **Owner-reported: 10 shared reference-derived bins, reference values unchanged**
+   Bin counts sum to n? **Yes: 14,304 and 7,152 (calibration screenshot)**  Overlap/artificial labels clear? **Not separately reported by the owner**
 4. My evidence-based comparison (no clear difference is acceptable):
-   ______
-5. Limitation: ______   Screenshot path: ______   Status: ______
+   **Owner-authored (after conceptual feedback from ChatGPT), verbatim:** "In the age-enriched cohort, the Brier score increased slightly from 0.0654 to 0.0698. The AUROC was 0.6385 in the original cohort and 0.6380 in the age-enriched cohort, making it virtually unchanged. The observed prevalence in the age-enriched cohort increased slightly from 7.22% to 7.80%. Since the confidence intervals for the performance difference both include zero, we cannot conclusively establish deterioration from the reference cohort to either of the evaluation cohorts."
+5. Limitation: overlapping subset, constructed (artificial) enrichment, no temporal claim.   Screenshots: held by owner (path not recorded).   Status: **PASS (owner-reported)**
 
 ### U-S stress (age-enriched cohort, 10 bins)
 For each, set **Intercept shift a** and **Positive scale b**, **Run Evaluation**,
@@ -194,23 +197,26 @@ open **Stress Testing**.
 
 | (a, b) | Brier original → artificial | AUROC original → artificial | mean risk | calibration, in my words | tie warning |
 |---|---|---|---|---|---|
-| (0, 1) | | | | | |
-| (−1, 1) | | | | | |
-| (0, 2) | | | | | |
+| (0, 1) | 0.069777 → 0.069777 | 0.638024 → 0.638024 | 0.076153 | identity: no change | none reported |
+| (−1, 1) | 0.069777 → 0.072681 | 0.638024 → 0.638024 | 0.076153 → 0.030168 | see owner interpretation below | none reported |
+| (0, 2) | 0.069777 → 0.075177 | 0.638024 → 0.638024 | 0.076153 → 0.010587 | see owner interpretation below | none reported |
 
-Reference unchanged: ______  Direction actually observed: ______  Status: ______
+Calibration slope (age-enriched, owner-reported from screenshots): identity 1.0580; (−1, 1) 1.0580; (0, 2) 0.5290. All matched independent calculations.
+Reference unchanged: not separately reported  Direction actually observed: Brier increased in both nonidentity settings; AUROC unchanged; mean risk decreased  Status: **PASS (owner-reported)**
+**Owner-authored interpretation (after conceptual feedback from ChatGPT), verbatim:** "When the Shift and Scale transformations were applied to the probabilities to artificially shift the predicted log-odds downward and artificially double the log-odds, respectively, the Brier score increased in both cases, which causes the probability prediction accuracy to decrease. The AUROC remained exactly the same as the baseline in both cases, so the ranking of patients by predicted risk was preserved. The mean predicted risk decreased, so there was more underprediction relative to the observed prevalence. Finally, the calibration curve moved away from the perfect calibration line after these transformations were applied, causing calibration to worsen."
+*ChatGPT's later note:* a higher Brier score and movement away from the diagonal *indicate* worse performance/calibration; they do not cause it. (Also, the (0, 2) setting changes the slope, not only the position, so "underprediction" is a description of mean risk versus prevalence only.)
 
 ### U-F functional workflow
 | Step | Status | Reason / evidence |
 |---|---|---|
-| Load and run both scenarios | | |
-| Switch, rerun, identify calibration difference or lack of it | | |
-| Both stress settings, then reset to identity | | |
-| Changing a control clears results and downloads | | |
-| Unlabeled fixture (Step 3) disables stress with a reason | | |
+| Load and run both scenarios | PASS | owner-reported 2026-12-15 |
+| Switch, rerun, identify calibration difference or lack of it | PASS | owner-reported; intervals include 0 |
+| Both stress settings, then reset to identity | PASS | owner returned (0,2)→(0,1), results cleared, rerun showed +0.000000 changes for AUROC, Brier, mean risk (screenshot) |
+| Changing a control clears results and downloads | PASS | scenario switch and slider changes cleared results (owner-reported); downloads: see V8 |
+| Unlabeled fixture (Step 3) disables stress with a reason | PASS | reused from owner V5 (features-only unlabeled comparison) |
 
-**V11 sign-off** — name: ______  date: ______  commit: ______  manifest: ______
-Defects, fixes and reruns: ______
+**V11 sign-off** — name: **owner (reported in chat; the agent cannot sign for the owner — confirm your name here)**  date: 2026-12-15  commit: tested on `phase2-stats` (later fixed `9324546`)  manifest: `data/demo_manifest.json` unchanged
+Defects, fixes and reruns: owner noticed stress-tab calibration tables showed N/A Wilson intervals while the chart caption mentioned them; fixed in `9324546` (`tests/test_extended_stats.py::test_stress_tables_carry_wilson_intervals`); the stress tab should be re-looked at once, see Action 9.
 
 ## Step 5. Whole-app and clean-clone review, V9 (20 min)
 ```bash
