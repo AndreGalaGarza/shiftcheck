@@ -6,6 +6,15 @@ Do the steps in order. Only you fill in blanks. Statuses: `PASS`, `FAIL`,
 affected steps. Agent evidence (`acceptance-evidence.md`,
 `core-verification.md`, `screenshots/`) is for comparison, not a substitute.
 
+## Which version to check (read first)
+Baseline = tag `submission-safe-baseline` (main). The enhancements (confidence intervals,
+calibration regression, PR/log-loss, Wasserstein/Jensen–Shannon, HTML report, simulation
+study, tutorial) are on branch `phase2-stats` and merge to `main` only after you finish
+V1–V8 and V11 **on that branch** and tell the agent "merge" (the merge condition from
+`planning/FINAL_COMPLETION_PLAN.md` SC-02). Checking out the branch: `git fetch && git checkout phase2-stats`
+(Steps 3–4 below then test the candidate; every original expected value is unchanged).
+If you find a defect you cannot resolve, the safe fallback is the tag.
+
 ## Step 0. Set up and record identity (5 min)
 ```bash
 cd /home/asgala/projects/shiftcheck
@@ -83,6 +92,20 @@ From Windows, the folder is under `\\wsl$\<distribution>\tmp\sc`.
 | V1 IDs | Same files, **Optional ID column** `id` on both | Counts of shared/duplicate IDs only; nothing removed | | |
 | V6 | Standalone `binary_labeled`, a = 0, b = 2, Run; Stress Testing | Hand values: p → 1/82, 16/17, 4/13, 49/58; Brier 0.225000 → 0.299158; AUROC 0.750 unchanged; labeled ARTIFICIAL | | |
 | V8 | `v8_formula`, subgroup `g`, Run; **Downloads** → subgroup and settings CSVs; open them | Labels start with `'`; no rows, predictions or IDs; findings text makes no verdicts | | |
+
+**New in the candidate (V12, extended statistics).** Built-in demonstration → original comparison → bins 10 → Run → Performance tab:
+
+| Check | Expect (agent-computed; confirm on screen) | Observed | Decision |
+|---|---|---|---|
+| Reference AUROC 95% interval | 0.653, 0.6356 to 0.6694 (1,000 resamples, seed 42) | | |
+| Reference calibration slope | 1.051, 0.934 to 1.169; calibration-in-the-large 0.008 | | |
+| Evaluation − reference AUROC | −0.0145, −0.0396 to 0.0102 (interval includes 0) | | |
+| Age-enriched run: no contrast with the original comparison is shown | explanatory text present | | |
+| Stress (−1, 1): calibration-in-the-large | 0.027 → 1.027; slope unchanged; labeled ARTIFICIAL | | |
+| Downloads | 9 buttons: 7 tables + `extended_metrics.csv` + HTML report; report opens in a browser | | |
+| A file with under 50 events | caution about optimistic AUROC interval | | |
+
+Full set of values: `docs/extended-verification.md`; simulation findings: `docs/simulation/INTERPRETATION.md`.
 
 Screenshots/CSVs kept at: ______   Limitations noticed: ______
 
