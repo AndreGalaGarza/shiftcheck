@@ -32,3 +32,6 @@
   different prevalence without the prevalence baseline. Log-loss is not clipped and is
   N/A when infinite.
 - Simulation results apply to the simulated scenarios only.
+- Aggregate exports are not anonymous: a subgroup or calibration bin containing one row
+  reveals that row's outcome and probability. Warnings flag small groups, but the
+  guarantee is only "no row-level export"; upload public or synthetic data only.
