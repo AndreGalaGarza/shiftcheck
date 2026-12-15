@@ -51,3 +51,12 @@ Owner review of all of this remains pending.
   chart keys in `ed593d8` (289 passed).
 - Added `scripts/acceptance_evidence.py` (V0–V11 automated evidence). No owner
   inspection, evaluation, recording or submission was performed.
+
+## 2026-12-15 — completion-plan session (Claude Code)
+
+- Planning and read-only audit first (`planning/FINAL_COMPLETION_PLAN.md`); owner authorized implementation and scope amendments SC-01/02/08 in writing.
+- Phase 1 re-verification run fresh: 289 tests passed, `verify_core.py` PASS (729 checks, 0 failures); the signed-out request to the deployed URL succeeded after the cookie handshake; local `streamlit run` health endpoint returned 200. Storage check: a single physical NVMe disk hosts WSL, backups and the Windows copy, so only GitHub is physically independent.
+- Phase 2/3 on branch `phase2-stats`: bootstrap/Wilson intervals, calibration-in-the-large/intercept/slope, average precision and PR curve, log-loss, simulation study (`docs/simulation/`). Verified against independent oracles (`docs/extended-verification.md`); 314 tests pass.
+- Failure caught: a new test asserted that one seeded 95% interval contained 0 and failed; the code was right and the test had a ~5% designed false-alarm rate, corrected to a 4-SE band (see `docs/agentic_tutorial.md` §4.5).
+- Finding from the simulation: the AUROC percentile bootstrap undercovered with few events; the app now warns below 50 events.
+- Not done by agents (owner-only): V0–V11, the §14 utility evaluation, the video and the Canvas submission.
