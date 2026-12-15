@@ -1,6 +1,6 @@
 # Owner scenario-based utility evaluation (SPEC §14.2, checkpoint V11)
 
-**To be performed personally by the student owner.** Automated technical
+**Performed by the student owner on 2026-12-15** (observations, with their AI-assisted parts identified, are in `FINAL_STUDENT_CHECKLIST.md` Step 4). Automated technical
 evidence is in [`core-verification.md`](core-verification.md); it does not
 count as this evaluation. No participants, feedback solicitation, adoption or
 clinical-validation claims.
@@ -20,4 +20,13 @@ Statuses: `PASS`, `FAIL`, `LIMITED`, `NOT RUN`. Detailed steps and blank
 observation fields are in [`FINAL_STUDENT_CHECKLIST.md`](FINAL_STUDENT_CHECKLIST.md)
 (Step 4); summarize the outcomes here.
 
-Owner sign-off (name, date): _not signed_
+Outcomes (owner-reported 2026-12-15; details and attribution in the checklist; statistics from the pre-merge candidate, public app rechecked afterwards):
+
+| Task | Status |
+|---|---|
+| U-N numerical | PASS: largest app-vs-independent difference 0.0 (tolerance 1e-12); first-bin hand check 47/1431 = 0.03284416 (owner arithmetic; filtering ChatGPT-assisted) |
+| U-C cohort comparison | PASS: owner-authored interpretation recorded verbatim in the checklist |
+| U-S stress | PASS: Brier 0.069777 -> 0.072681 at (-1,1) and 0.075177 at (0,2), AUROC 0.638024 throughout |
+| U-F functional | PASS |
+
+Owner sign-off (name, date): _owner to enter personally_

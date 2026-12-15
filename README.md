@@ -78,10 +78,10 @@ and limits: [`docs/methodology.md`](docs/methodology.md). A pre-specified simula
 - [`docs/core-verification.md`](docs/core-verification.md): automated
   independent check of the bundled core (729 checks, tolerance 1e-12)
 - [`docs/utility-evaluation.md`](docs/utility-evaluation.md): the owner's
-  personal evaluation (**not yet run**)
+  personal evaluation (completed 2026-12-15; see the checklist for details)
 - [`docs/acceptance-evidence.md`](docs/acceptance-evidence.md): automated
   checkpoint evidence; [`docs/FINAL_STUDENT_CHECKLIST.md`](docs/FINAL_STUDENT_CHECKLIST.md):
-  owner steps (pending)
+  owner steps and recorded observations
 - [`docs/spec-deviations.md`](docs/spec-deviations.md): `number_diagnoses`
   omitted and retained as eight predictors per owner approval and the reported instructor reply (2026-12-05); feature sequencing changed with owner authorization
 - [`docs/agentic-evidence.md`](docs/agentic-evidence.md): agentic development record
@@ -91,8 +91,9 @@ calls, and run in GitHub Actions on pushes and pull requests.
 
 ## Deployment
 Deployed publicly on Streamlit Community Cloud:
-<https://shiftcheck.streamlit.app/> (checked 2026-12-03: the page loaded and the
-bundled demonstration ran). Community Cloud is a third-party environment:
+<https://shiftcheck.streamlit.app/> (owner confirmed on 2026-12-15 that the public app shows the interval
+statistics and the stress-tab Wilson intervals; Python 3.11 confirmed in the
+hosting settings). Community Cloud is a third-party environment:
 uploaded files are processed there, and session storage is not guaranteed to be
 secret or deleted immediately. Upload only public or synthetic data. For offline
 use, run it locally with the fresh-clone instructions above (verified from a

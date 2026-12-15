@@ -60,3 +60,7 @@ Owner review of all of this remains pending.
 - Failure caught: a new test asserted that one seeded 95% interval contained 0 and failed; the code was right and the test had a ~5% designed false-alarm rate, corrected to a 4-SE band (see `docs/agentic_tutorial.md` §4.5).
 - Finding from the simulation: the AUROC percentile bootstrap undercovered with few events; the app now warns below 50 events.
 - Not done by agents (owner-only): V0–V11, the §14 utility evaluation, the video and the Canvas submission.
+
+## 2026-12-15 status update (historical entries above are unchanged)
+
+Statements above that human reviews are "pending" describe the state when they were written. Since then the owner reported completing V0-V8 and V11 (`docs/FINAL_STUDENT_CHECKLIST.md`, with owner observations, ChatGPT-assisted inspections and automated checks distinguished), `phase2-stats` was merged into `main` (`c56ee67`, CI green, 318 tests), and the owner reported checking the public app. One display defect surfaced in the owner's checks (stress-tab bin tables showed N/A Wilson intervals while the chart caption mentioned them); it was fixed in `9324546` with a test. Not yet done: the video and the Canvas submission (owner).

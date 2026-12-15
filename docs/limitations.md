@@ -10,7 +10,11 @@
   holdouts: not temporal, external or new-site validation.
 - The age-enriched cohort is a constructed subset **overlapping** the original
   comparison; differences are not independent evidence, causal age effects or
-  drift. No significance testing or confidence intervals are provided.
+  drift. The app gives bootstrap, Wilson and Wald (regression) intervals for each
+  cohort and for evaluation-minus-reference differences when the cohorts are treated
+  as independent; no contrast is formed between the original and age-enriched
+  cohorts because they overlap, and the age-enriched cohort is constructed, not
+  observed drift. There are no drift p-values, alerts or thresholds.
 - Predictor availability at discharge rests on source descriptions;
   `number_diagnoses` was omitted for that reason (see `spec-deviations.md`).
 - Excluding race and gender from predictors does not establish fairness.
