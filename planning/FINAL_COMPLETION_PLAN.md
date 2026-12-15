@@ -246,6 +246,7 @@ Any optional work not verified by the cutoff is reverted from `main` (kept on a 
 - **Non-Git content:** currently only `data/raw/uci-diabetes-296.zip` (re-downloadable, hash `f82ac129…112a`; present in 6 verified local tarballs; **independent copy at `/mnt/c/Users/asgala/shiftcheck-nongit-backup/`**, verified 2026-12-15). `.venv` and caches are reproducible from `requirements.txt` and are not backed up. New non-Git artifacts (simulation raw outputs, screenshots, video files) are: tracked in Git if small aggregates; otherwise copied **incrementally** (only new files, checksummed) to the independent location; verify free space first.
 - **Prohibited:** repeated full-worktree archives; copying unchanged data/envs/caches; recursive archiving of backups; deleting existing backups (6 snapshots, ~1.3 GB total, retained) without explicit owner authorization; force-push; committing secrets/restricted data/raw UCI.
 - **Storage:** Windows C: has ~13 GB free (98% full), VHDX ~205 GB; avoid large artifacts (video files stay out of the repo; keep outputs small); check `df /mnt/c` before any operation >100 MB. Windows free space is a standing **risk R1**; no action taken or needed now.
+- **Independence finding (2026-12-15):** `Get-PhysicalDisk` shows a **single physical disk** (512 GB NVMe). `~/backups`, the WSL VHDX and `/mnt/c` all live on it, so the `/mnt/c` copy protects against WSL-filesystem loss, **not** disk failure. Physically independent protection is **GitHub (all tracked files, verified)** and, for the only non-Git file, the canonical public UCI download (hash-pinned). No other physical device or authorized cloud target exists; no secrets/restricted data may be pushed to Git. Everything else outside Git (`.venv`, caches) is reproducible.
 - Never delete the 6 snapshots; if space becomes critical, ask the owner.
 
 ## 11. Academic integrity requirements
@@ -313,7 +314,7 @@ All of: (a) `main` at tested SHA, pushed, CI green, working tree clean; (b) full
 
 **Protocol for any new Claude Code/Codex session:** (1) read this file §§1, 4, 8, 10, 14 and the log below; (2) run P1-01 preflight; (3) check `git log` since the last logged SHA; (4) confirm which SC-xx items the owner authorized (look for the implementation-authorization record below); (5) take the lowest-numbered eligible NOT STARTED task per §6 dependencies, honoring the cutoff and cut order; (6) after each task: run targeted tests, then full suite, commit, push, verify remote; append one line to the log; (7) never mark HUMAN-ONLY tasks done without owner-supplied evidence; (8) at the cutoff or on any critical failure, jump to Phase 6 on the last verified SHA; (9) use the cheapest sufficient model/effort; no paid usage; change approach after 10–15 minutes without progress; (10) keep handoff capacity.
 
-**Implementation authorization record:** *none yet* — owner to record date and authorized SC items here (or in the authorizing message).
+**Implementation authorization record (owner message, 2026-12-15):** implementation of this plan authorized, beginning with Phase 1. **SC-01, SC-02: approved** (merge to `main` only after mandatory acceptance gates; see §14). **SC-08: approved** (`CLAUDE.md` amended by appended section; prior text preserved). **SC-03: stays excluded.** **SC-05/SC-06: HTML reports and Plotly HTML figures by default.** **SC-07: model retained** unless scientific verification finds a genuine defect. SC-04 (multi-variable subgroups) and SC-09/SC-10 not separately addressed: SC-04 remains deferred unless P4-06 is reached; no new dependencies. Owner directs default-YES for permissible technical decisions and batching of human-only tasks.
 
 **Execution log** (append-only; status ∈ COMPLETE / IMPLEMENTED BUT UNVERIFIED / PARTIALLY COMPLETE / NOT STARTED / BLOCKED / DEFERRED / HUMAN-ONLY):
 
@@ -321,6 +322,15 @@ All of: (a) `main` at tested SHA, pushed, CI green, working tree clean; (b) full
 |---|---|---|---|
 | 2026-12-15 | Planning session preflight (git sync, 6 snapshot checksums, UCI zip hash, independent non-Git copy created, disk check) | COMPLETE | `git ls-remote` = `95bb064`; `/mnt/c/Users/asgala/shiftcheck-nongit-backup/` verified |
 | 2026-12-15 | This plan created | COMPLETE (document only) | commit recorded below |
-| — | P1-01 … P6-20 | NOT STARTED | — |
+| 2026-12-15 | P1-01 preflight (resumed session) | COMPLETE | tree clean, 0/0 vs origin at `bf5e16b`; independent-device check below |
+| 2026-12-15 | P1-02 SPEC hash | COMPLETE | `d8b9c135…` unchanged |
+| 2026-12-15 | P1-03 pytest | COMPLETE | 289 passed in 28.8 s (freshly run) |
+| 2026-12-15 | P1-04 verify_core.py | COMPLETE | 729 checks, 0 failures, max diff 5.55e-17 (freshly run) |
+| 2026-12-15 | P1-05 app launch | PARTIALLY COMPLETE | `streamlit run` headless: `/_stcore/health` 200 locally; AppTest journeys in the suite; no real-browser walkthrough by agent (owner V-checks cover) |
+| 2026-12-15 | P1-06 deployment | PARTIALLY COMPLETE | signed-out HTTP 200 for <https://shiftcheck.streamlit.app/> (cookie handshake), health endpoint 303; **demo run and commit correspondence not verifiable by agent** → H7 |
+| 2026-12-15 | P1-07/P1-08 provenance + predictors | COMPLETE (agent review) | `docs/uci-provenance-review.md` re-read: hash, CC BY 4.0, timing table; no new defect found; `number_diagnoses` timing remains unverified/documented; model retained; **V7 sign-off HUMAN-ONLY** |
+| 2026-12-15 | P1-09 owner packet | COMPLETE | `docs/FINAL_STUDENT_CHECKLIST.md` Steps 0–4 (expected values included) is the packet |
+| — | P1-10 owner V0–V8, V7, V11 | HUMAN-ONLY, NOT STARTED | awaiting owner |
+| — | P1-11 … P6-20 | NOT STARTED | — |
 
 **Exact next eligible task when implementation is authorized: P1-01** (session preflight), followed by P1-02…P1-09 in order.
