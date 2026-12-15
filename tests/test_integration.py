@@ -65,7 +65,7 @@ def test_demo_journey_supporting_results_match_independent_arithmetic(app_path):
             assert row["brier"].value == pytest.approx(brier_score_loss(part.y_true, part.y_prob), abs=1e-12)
             if part.y_true.nunique() == 2:
                 assert row["auroc"].value == pytest.approx(roc_auc_score(part.y_true, part.y_prob), abs=1e-12)
-    assert len(_downloads(at)) == 7
+    assert len(_downloads(at)) == 9  # 7 tables + extended_metrics.csv + HTML report
     codes = {f["code"] for f in res["findings"]}
     assert {"CONSTRUCTED_SHIFT", "SHIFT_KS", "SHIFT_TVD", "ARTIFICIAL_BRIER"} <= codes
     files = export_aggregate_tables(res, res["settings"])
@@ -105,7 +105,7 @@ def test_standalone_journey_many_groups_missing_and_chart_filter(app_path):
     assert len(at.session_state["standalone_result"]["subgroups"][0]["rows"]) == 22
     exported = export_aggregate_tables(res, res["settings"])
     assert all(b"person" not in data for data in exported.values())
-    assert "numeric_shift.csv" not in exported and len(_downloads(at)) == len(exported)
+    assert "numeric_shift.csv" not in exported and len(_downloads(at)) == len(exported) + 1  # + HTML report
 
 
 def test_numeric_subgroup_requires_explicit_declaration(app_path):
@@ -156,7 +156,7 @@ def test_unlabeled_comparison_journey(app_path, fixture_dir, features_only):
     assert prediction["status"] == ("unavailable" if features_only else "valid")
     assert {c["feature"] for c in res["shift"]["categorical"]} >= {"race", "gender"}
     assert "id" not in res["features"]
-    assert len(_downloads(at)) == 7
+    assert len(_downloads(at)) == 9  # 7 tables + extended_metrics.csv + HTML report
 
 
 def test_labeled_comparison_journey(app_path, fixture_dir):
@@ -192,3 +192,58 @@ def test_upload_previews_event_note_and_categorical_missing_rates(app_path, fixt
     at.button(key="run_cmp").click().run()
     table = [d.value for d in at.dataframe if "TVD" in d.value.columns][0]
     assert all("%" in v for v in table["Ref missing"])
+
+
+def test_demo_extended_statistics_are_present_deterministic_and_nested_cohorts_not_contrasted():
+    """P2: intervals and calibration regression flow through analyze() for the bundled demo."""
+    from shiftcheck import demo
+    from shiftcheck.analysis import analyze
+    from shiftcheck.validation import validate_cohort
+    ref_df, _ = demo.load_file(demo.REFERENCE_FILE)
+    ev_df, _ = demo.load_file(demo.SCENARIOS[demo.AGE_SHIFT])
+    ref = validate_cohort(ref_df, demo.MAPPING, cohort="Reference")
+    ev = validate_cohort(ev_df, demo.MAPPING, cohort="Evaluation")
+    kw = dict(n_bins=10, stress=(-1.0, 1.0), contrast_independent=True)
+    one, two = analyze(ref, ev, **kw), analyze(ref, ev, **kw)
+    for part in one["cohorts"]:
+        ext = part["extended"]
+        auc = ext["intervals"]["auroc"]
+        assert auc["status"] == "valid" and auc["lower"] < part["metrics"].auroc.value < auc["upper"]
+        assert ext["bootstrap"]["b"] == 1000 and ext["bootstrap"]["seed"] in (42, 43)
+        assert ext["calibration_fit"]["calibration_slope"]["status"] == "valid"
+    assert one["cohorts"][0]["extended"]["intervals"] == two["cohorts"][0]["extended"]["intervals"]
+    assert one["contrasts"]["status"] == "valid" and len(one["contrasts"]["rows"]) == 2
+    for table in one["calibration"]["tables"]:
+        assert all(r["rate_lower"] <= r["observed_rate"] <= r["rate_upper"] for r in table["bins"] if r["n"])
+    ext = one["stress"]["extended"]
+    # a uniform downward shift of log-odds by 1 lowers the fitted CITL by ~1 (slope stays near 1)
+    d = (ext["distorted"]["calibration_fit"]["calibration_in_the_large"]["value"]
+         - ext["original"]["calibration_fit"]["calibration_in_the_large"]["value"])
+    assert d == pytest.approx(1.0, abs=1e-6)  # y ~ offset(logit q) with logit q = logit p - 1 => a' = a + 1
+    withheld = analyze(ref, ev, n_bins=10, contrast_independent=False, contrast_note="shared IDs")
+    assert withheld["contrasts"]["status"] == "unavailable" and "shared IDs" in withheld["contrasts"]["reason"]
+
+
+
+def test_few_event_warning_and_na_reasons_render():
+    """show_extended: caution under 50 events; unavailable statistics show N/A with a reason."""
+    from streamlit.testing.v1 import AppTest
+
+    def script():
+        import pandas as pd
+        import streamlit as st  # noqa: F401
+        from shiftcheck.analysis import analyze
+        from shiftcheck.validation import CohortMapping, validate_cohort
+        from ui_tabs import show_extended
+        n = 60
+        df = pd.DataFrame({"y_true": [int(i % 12 == 0) for i in range(n)],
+                           "y_prob": [(i + 1) / (n + 1) for i in range(n)]})
+        cohort = validate_cohort(df, CohortMapping(outcome_column="y_true", probability_column="y_prob"),
+                                 cohort="Evaluation")
+        show_extended(analyze(None, cohort, n_bins=5)["cohorts"][0])
+
+    at = AppTest.from_function(script, default_timeout=60).run()
+    assert not at.exception
+    assert any("Only 5 events" in w.value for w in at.warning)
+    tables = [df.value for df in at.dataframe]
+    assert any("Calibration slope" in str(t.index.tolist()) for t in tables)

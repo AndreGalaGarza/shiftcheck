@@ -60,6 +60,17 @@ trains. Cohorts: reference n = 14,304; original comparison n = 14,304
 subset of the original comparison; age 60+ 81.9% vs 66.8%). The age-enriched
 cohort is **not** temporal drift or external validation.
 
+## Uncertainty-aware statistics (added 2026-12-15)
+Beyond AUROC and Brier, labeled cohorts now show 95% bootstrap intervals (AUROC, Brier),
+Wilson intervals (prevalence, per-bin event rates), calibration-in-the-large, calibration
+intercept and slope, average precision with a precision–recall curve, and log-loss.
+Reference-versus-evaluation differences are shown only when the cohorts can be treated as
+independent; the nested age-enriched subset is never contrasted with its parent. Definitions
+and limits: [`docs/methodology.md`](docs/methodology.md). A pre-specified simulation study
+(coverage, bias, response to distortions and population shifts) is in
+[`docs/simulation/`](docs/simulation/RESULTS.md); reproduce with
+`python scripts/simulation_study.py`. AI-tool attribution: [`AI_USAGE.md`](AI_USAGE.md).
+
 ## Methods, limits, verification
 - [`docs/methodology.md`](docs/methodology.md): definitions and references
 - [`docs/limitations.md`](docs/limitations.md)

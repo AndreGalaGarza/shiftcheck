@@ -76,6 +76,9 @@ def build_roc_figure(roc: RocCurveData, auroc: float, *, cohort: str | None = No
 
 
 
+MAX_CURVE_POINTS = 400
+
+
 def build_calibration_figure(tables: list[dict]) -> go.Figure:
     """Draw aggregate occupied-bin points with a perfect-calibration diagonal."""
     fig = go.Figure()
@@ -91,6 +94,10 @@ def build_calibration_figure(tables: list[dict]) -> go.Figure:
         fig.add_trace(go.Scatter(
             x=[r["mean_predicted"] for r in rows], y=[r["observed_rate"] for r in rows],
             mode="lines+markers", name=f"{table['cohort']} (n={table['n']})",
+            error_y=({"type": "data", "symmetric": False, "thickness": 1, "width": 3,
+                      "array": [r["rate_upper"] - r["observed_rate"] for r in rows],
+                      "arrayminus": [r["observed_rate"] - r["rate_lower"] for r in rows]}
+                     if all(r.get("rate_lower") is not None for r in rows) else None),
             customdata=[[r["interval"], r["n"], r["events"]] for r in rows],
             hovertemplate=("bin %{customdata[0]}<br>mean predicted %{x:.4f}"
                            "<br>observed rate %{y:.4f}<br>n=%{customdata[1]}, "
@@ -98,8 +105,10 @@ def build_calibration_figure(tables: list[dict]) -> go.Figure:
     # Equal ranges on both axes, zoomed to the occupied bins so low-risk
     # predictions stay legible; double-click or autoscale shows more.
     points = [v for trace in fig.data[1:] for v in (*trace.x, *trace.y)]
+    points += [y + e for trace in fig.data[1:] if trace.error_y and trace.error_y.array is not None
+               for y, e in zip(trace.y, trace.error_y.array)]
     upper = min(1.0, max(points) * 1.15) if points and max(points) > 0 else 1.0
-    fig.update_layout(title="Reliability diagram (shared reference bins)",
+    fig.update_layout(title="Reliability diagram (shared reference bins; bars = 95% Wilson interval)",
                       xaxis={"title": "Mean predicted probability", "range": [0, upper],
                              "constrain": "domain"},
                       yaxis={"title": "Observed event frequency", "range": [0, upper],
@@ -154,3 +163,23 @@ def build_category_figure(item: dict, limit: int = 30) -> go.Figure:
                [f"count={c[f'{side}_count']}" for c in shown]) for side in ("reference", "evaluation")]
     return _grouped_bars(names, series, title=f"Category proportions: {item['feature']}",
                          x_title=item["feature"], y_title="Proportion of rows")
+
+
+def build_pr_figure(curve: dict, ap: float | None, *, cohort: str) -> go.Figure:
+    """Precision-recall curve with the prevalence (no-skill) baseline."""
+    fig = go.Figure()
+    recall, precision = curve["recall"], curve["precision"]
+    thinned = len(recall) > MAX_CURVE_POINTS
+    if thinned:  # display only: evenly spaced points, endpoints kept; statistics use all rows
+        keep = sorted(set(round(i * (len(recall) - 1) / (MAX_CURVE_POINTS - 1)) for i in range(MAX_CURVE_POINTS)))
+        recall, precision = [recall[i] for i in keep], [precision[i] for i in keep]
+    fig.add_trace(go.Scatter(x=recall, y=precision, mode="lines",
+                             name=f"{cohort}" + ("" if ap is None else f" (AP {ap:.3f})"),
+                             line={"shape": "hv"}))
+    fig.add_trace(go.Scatter(x=[0, 1], y=[curve["baseline"]] * 2, mode="lines",
+                             name=f"Prevalence baseline ({curve['baseline']:.3f})",
+                             line={"dash": "dash", "color": "gray"}, hoverinfo="skip"))
+    fig.update_layout(title="Precision-recall curve" + (" (display thinned to evenly spaced points)" if thinned else ""), xaxis={"title": "Recall", "range": [0, 1]},
+                      yaxis={"title": "Precision", "range": [0, 1.02]},
+                      legend={"orientation": "h", "y": -0.25}, height=420)
+    return fig

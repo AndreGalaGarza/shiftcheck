@@ -7,7 +7,13 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
+import numpy as np
+
 from .calibration import calibration_table, make_calibration_edges
+from .calibration_fit import calibration_regression
+from .extra_metrics import compute_extra_metrics
+from .uncertainty import (BOOT_SEED, DEFAULT_B, LEVEL, bootstrap_replicates, contrast_interval,
+                          effective_b, percentile_interval, wilson_interval)
 from .interpretation import build_descriptive_findings
 from .metrics import compute_cohort_metrics
 from .shift import compute_shift
@@ -22,9 +28,44 @@ def run_metadata(mode: str, scenario: str, **settings) -> dict:
             "mode": mode, "scenario": scenario, **settings}
 
 
+def compute_extended(cohort: ValidatedCohort, metrics, *, seed: int, b: int):
+    """Intervals, calibration regression and extra metrics for one labeled cohort.
+
+    Returns ``(extended, replicates)``; ``replicates`` is kept out of the result dict.
+    """
+    if not (cohort.labeled and cohort.has_probabilities) or cohort.n_rows == 0:
+        return None, None
+    y, p = cohort.y_true, cohort.y_prob
+    reps = bootstrap_replicates(y, p, b=b, seed=seed)
+    brier = metrics.brier.value if metrics.brier.is_valid else None
+    auroc = metrics.auroc.value if metrics.auroc.is_valid else None
+    prev = wilson_interval(int(y.sum()), int(y.size))
+    extended = {
+        "intervals": {
+            "auroc": percentile_interval(reps.auroc, auroc, name="auroc", b=reps.b, seed=seed),
+            "brier": percentile_interval(reps.brier, brier, name="brier", b=reps.b, seed=seed),
+            "prevalence": {"name": "prevalence", "status": "valid", "level": LEVEL, "method": "Wilson score",
+                           "lower": prev[0], "upper": prev[1], "point": float(y.mean()), "reason": None,
+                           "b": None, "seed": None, "n_failed": 0}},
+        "bootstrap": {"b": reps.b, "requested_b": b, "seed": seed, "n_failed_auroc": reps.n_failed_auroc,
+                      "level": LEVEL, "method": "percentile bootstrap of rows (independent rows assumed)"},
+        "calibration_fit": calibration_regression(y, p),
+        "extra": compute_extra_metrics(y, p, cohort=cohort.name)}
+    return extended, reps
+
+
+def add_bin_intervals(table: dict) -> None:
+    """Attach Wilson intervals to occupied calibration bins (in place)."""
+    for row in table.get("bins", []):
+        ci = wilson_interval(int(row["events"]), int(row["n"])) if row["n"] else None
+        row["rate_lower"], row["rate_upper"] = (None, None) if ci is None else ci
+
+
 def analyze(reference: ValidatedCohort | None, evaluation: ValidatedCohort, *, n_bins: int,
             stress: tuple[float, float] | None = None, subgroup: str | None = None,
-            features: dict | None = None, constructed_shift: bool = False) -> dict:
+            features: dict | None = None, constructed_shift: bool = False,
+            bootstrap_b: int = DEFAULT_B, contrast_independent: bool | None = None,
+            contrast_note: str | None = None) -> dict:
     """Standalone (``reference=None``) or reference-versus-evaluation analysis."""
     cohorts = [c for c in (reference, evaluation) if c is not None]
     source = reference if reference is not None else evaluation
@@ -50,8 +91,39 @@ def analyze(reference: ValidatedCohort | None, evaluation: ValidatedCohort, *, n
     if reference is not None:
         shift = compute_shift(reference.frame, evaluation.frame, features or {},
                               reference.y_prob, evaluation.y_prob)
-    result = {"cohorts": [{"metrics": compute_cohort_metrics(c), "summary": c.to_dict()}
-                          for c in cohorts],
+    parts, reps = [], []
+    for i, c in enumerate(cohorts):
+        metrics = compute_cohort_metrics(c)
+        extended, rep = compute_extended(c, metrics, seed=BOOT_SEED + i, b=bootstrap_b)
+        parts.append({"metrics": metrics, "summary": c.to_dict(), "extended": extended})
+        reps.append(rep)
+    for block in (calibration, stressed):   # stress tables get Wilson intervals too
+        for table in (block or {}).get("tables", []):
+            if table.get("status", "valid") == "valid":
+                add_bin_intervals(table)
+    contrasts = None
+    if reference is not None:
+        contrasts = {"status": "unavailable", "rows": [], "reason": None}
+        if reps[0] is None or reps[1] is None:
+            contrasts["reason"] = "both cohorts must be labeled with probabilities"
+        elif contrast_independent is False:
+            contrasts["reason"] = contrast_note or "cohorts are not independent; independent-sample inference withheld"
+        else:
+            if reps[0].b != reps[1].b:  # recompute at a common resample count
+                common = min(reps[0].b, reps[1].b)
+                reps = [bootstrap_replicates(c.y_true, c.y_prob, b=common, seed=BOOT_SEED + i)
+                        for i, c in enumerate(cohorts)]
+            rows = []
+            for which, label in (("auroc", "AUROC"), ("brier", "Brier score")):
+                pts = [getattr(part["metrics"], which) for part in parts]
+                a = pts[1].value if pts[1].is_valid else None
+                r = pts[0].value if pts[0].is_valid else None
+                ci = contrast_interval(reps[1], reps[0], which, a, r)
+                ci["label"] = f"{label}: evaluation minus reference"
+                rows.append(ci)
+            contrasts.update(status="valid", rows=rows, reason=None,
+                             note=contrast_note or "Assumes the two cohorts are independent samples (no shared patients).")
+    result = {"cohorts": parts, "contrasts": contrasts,
               "calibration": calibration, "stress": stressed, "subgroups": groups,
               "subgroup": subgroup, "shift": shift, "constructed_shift": constructed_shift}
     result["findings"] = build_descriptive_findings(result)

@@ -22,3 +22,16 @@
 - Very high-cardinality subgroup columns are retained in full and can be slow.
 - Bundled files are byte-reproducible in the pinned environment on the build
   machine; other CPU/BLAS builds could differ in the last floating-point digits.
+- Intervals (bootstrap, Wilson, Wald) describe sampling variability only; they assume
+  independent rows and do not cover dependence, model misspecification or temporal and
+  external validity. Percentile bootstrap intervals can undercover with few events
+  (see `docs/simulation/RESULTS.md`). Calibration slope and intercept are N/A for one
+  outcome class, constant predictions, separation or fewer than 20 usable rows;
+  predictions of exactly 0 or 1 are excluded from those fits and counted.
+- Average precision depends on prevalence and is not comparable across cohorts with
+  different prevalence without the prevalence baseline. Log-loss is not clipped and is
+  N/A when infinite.
+- Simulation results apply to the simulated scenarios only.
+- Aggregate exports are not anonymous: a subgroup or calibration bin containing one row
+  reveals that row's outcome and probability. Warnings flag small groups, but the
+  guarantee is only "no row-level export"; upload public or synthetic data only.

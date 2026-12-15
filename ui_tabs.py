@@ -3,7 +3,9 @@ import pandas as pd
 import streamlit as st
 
 from shiftcheck.exports import export_aggregate_tables
-from shiftcheck.plots import build_category_figure, build_histogram_figure, build_subgroup_figure
+from shiftcheck.report import build_html_report
+from shiftcheck.plots import (build_category_figure, build_histogram_figure, build_pr_figure,
+                              build_subgroup_figure)
 
 CHART_LEVELS = 15
 PLOT_CATEGORIES = 30
@@ -69,7 +71,8 @@ def show_shift(res) -> None:
     rows = []
     for item in numeric:
         row = {"Feature": item["feature"],
-               "KS": _fmt(item["ks"]) if item["status"] == "valid" else f"N/A — {item['reason']}"}
+               "KS": _fmt(item["ks"]) if item["status"] == "valid" else f"N/A — {item['reason']}",
+               "Wasserstein (feature units)": _fmt(item.get("wasserstein"), 4) if item["status"] == "valid" else "N/A"}
         for side, tag in (("reference", "Ref"), ("evaluation", "Eval")):
             d = item[side]
             row[f"{tag} used / total"] = "N/A" if d is None else f"{d['n_valid']} / {d['n_total']}"
@@ -80,13 +83,16 @@ def show_shift(res) -> None:
         rows.append(row)
     st.markdown("**Numeric features and predicted probability (KS statistic)**")
     st.dataframe(pd.DataFrame(rows).set_index("Feature"), width="stretch")
-    st.caption("Missing and non-finite values are excluded from KS and counted above.")
+    st.caption("Missing and non-finite values are excluded from KS and Wasserstein and counted above. "
+               "Wasserstein is the average distance mass must move, in the feature's own units; "
+               "Jensen–Shannon (0 to 1) complements TVD. Descriptive effect sizes, no thresholds.")
     categorical = shift["categorical"]
     if categorical:
         st.markdown("**Categorical features (total variation distance; Missing is a category)**")
         st.dataframe(pd.DataFrame([
             {"Feature": c["feature"],
              "TVD": _fmt(c["tvd"]) if c["status"] == "valid" else f"N/A — {c['reason']}",
+             "Jensen–Shannon (base 2)": _fmt(c.get("jsd")) if c["status"] == "valid" else "N/A",
              "Ref n": c["reference"]["n_total"], "Ref missing": _missing(c["reference"]),
              "Eval n": c["evaluation"]["n_total"], "Eval missing": _missing(c["evaluation"]),
              "Categories": len(c["categories"])} for c in categorical]).set_index("Feature"),
@@ -116,6 +122,108 @@ def show_downloads(res) -> None:
     for finding in res["findings"]:
         st.text(f"• {finding['text']}")
     run = res["settings"]["run_id"]
+    st.download_button("Download analysis report (HTML)", build_html_report(res, res["settings"]),
+                       file_name=f"shiftcheck_{run}_report.html", mime="text/html", key=f"dl_{run}_report",
+                       on_click="ignore")
     for name, data in export_aggregate_tables(res, res["settings"]).items():
         st.download_button(f"Download {name}", data, file_name=f"shiftcheck_{run}_{name}",
                            mime="text/csv", key=f"dl_{run}_{name}", on_click="ignore")
+
+
+def _ci_text(item, digits=4) -> str:
+    if item is None:
+        return "N/A"
+    if item["status"] != "valid":
+        return f"N/A — {item['reason']}"
+    return f"{item['lower']:.{digits}f} to {item['upper']:.{digits}f}"
+
+
+def _fit_rows(fit: dict) -> list[dict]:
+    labels = {"calibration_in_the_large": "Calibration-in-the-large (ideal 0)",
+              "calibration_intercept": "Calibration intercept, joint fit (ideal 0)",
+              "calibration_slope": "Calibration slope (ideal 1)"}
+    rows = []
+    for key, label in labels.items():
+        e = fit[key]
+        rows.append({"Statistic": label,
+                     "Estimate": f"{e['value']:.4f}" if e["status"] == "valid" else f"N/A — {e['reason']}",
+                     "95% CI (Wald)": _ci_text(e)})
+    return rows
+
+
+def show_extended(part) -> None:
+    """Uncertainty-aware summary for one cohort (labeled cohorts with probabilities)."""
+    ext = part.get("extended")
+    if ext is None:
+        return
+    name, m = part["summary"]["cohort"], part["metrics"]
+    st.markdown(f"**{name}: uncertainty and extended statistics**")
+    boot = ext["bootstrap"]
+    n_events = m.n_events.value if m.n_events.is_valid else None
+    if n_events is not None and n_events < 50:
+        st.warning(f"Only {int(n_events)} events: in the project's simulation study the AUROC bootstrap "
+                   "interval undercovered when events were few (below about 50), so treat intervals as optimistic.")
+    rows = [("AUROC", m.auroc.display_text(4), _ci_text(ext["intervals"]["auroc"])),
+            ("Brier score", m.brier.display_text(4), _ci_text(ext["intervals"]["brier"])),
+            ("Observed prevalence", m.prevalence.display_text(4), _ci_text(ext["intervals"]["prevalence"])),
+            ("Average precision", ext["extra"]["average_precision"].display_text(4), "—"),
+            ("Log-loss", ext["extra"]["log_loss"].display_text(4), "—")]
+    st.dataframe(pd.DataFrame(rows, columns=["Statistic", "Estimate", "95% interval"]).set_index("Statistic"),
+                 width="stretch")
+    st.caption(f"AUROC and Brier: percentile bootstrap of rows, {boot['b']} resamples, seed {boot['seed']}, "
+               f"{boot['n_failed_auroc']} resample(s) without both classes; assumes independent rows. "
+               "Prevalence: Wilson score interval. Average precision is read against the prevalence "
+               "baseline below (a random ranking scores about the prevalence).")
+    fit = ext["calibration_fit"]
+    st.dataframe(pd.DataFrame(_fit_rows(fit)).set_index("Statistic"), width="stretch")
+    st.caption(f"Logistic recalibration on log-odds of the predicted probability (n = {fit['n_used']}; "
+               f"{fit['n_excluded_endpoint']} prediction(s) of exactly 0 or 1 excluded because their log-odds "
+               "are infinite). Calibration-in-the-large fixes the slope at 1; the joint intercept is not "
+               "the same quantity and is read together with the slope. Slope below 1 means predictions "
+               "are more extreme than outcomes support. These are descriptive estimates, not pass/fail criteria.")
+    curve = ext["extra"]["pr_curve"]
+    if curve:
+        ap = ext["extra"]["average_precision"]
+        st.plotly_chart(build_pr_figure(curve, ap.value if ap.is_valid else None, cohort=name),
+                        width="stretch", key=f"pr_{name}")
+    else:
+        st.info(f"Precision-recall curve not shown: {ext['extra']['average_precision'].reason}.")
+
+
+def show_contrasts(res) -> None:
+    c = res.get("contrasts")
+    if c is None:
+        return
+    st.markdown("**Reference versus evaluation: bootstrap differences**")
+    if c["status"] != "valid":
+        st.info(f"Difference intervals unavailable: {c['reason']}.")
+        return
+    rows = [{"Difference": r["label"],
+             "Estimate": "N/A" if r["point"] is None else f"{r['point']:+.4f}",
+             "95% interval": _ci_text(r)} for r in c["rows"]]
+    st.dataframe(pd.DataFrame(rows).set_index("Difference"), width="stretch")
+    st.caption(c["note"] + " Descriptive only: an interval including 0 is not evidence of equal "
+               "performance, and intervals are not drift tests.")
+
+
+def show_stress_extended(stress) -> None:
+    ext = stress.get("extended")
+    if not ext:
+        return
+    st.markdown("**ARTIFICIAL: calibration regression, average precision and log-loss**")
+    rows = []
+    for key, label in (("calibration_in_the_large", "Calibration-in-the-large"),
+                       ("calibration_intercept", "Calibration intercept"),
+                       ("calibration_slope", "Calibration slope")):
+        row = {"Statistic": label}
+        for side, tag in (("original", "Original"), ("distorted", "Artificial")):
+            e = ext[side]["calibration_fit"][key]
+            row[tag] = f"{e['value']:.4f}" if e["status"] == "valid" else f"N/A — {e['reason']}"
+        rows.append(row)
+    for key, label in (("average_precision", "Average precision"), ("log_loss", "Log-loss")):
+        rows.append({"Statistic": label, "Original": ext["original"]["extra"][key].display_text(4),
+                     "Artificial": ext["distorted"]["extra"][key].display_text(4)})
+    st.dataframe(pd.DataFrame(rows).set_index("Statistic"), width="stretch")
+    st.caption("A strictly increasing transformation leaves the ranking (AUROC, average precision) "
+               "unchanged up to ties but changes calibration-in-the-large and slope and the log-loss. "
+               "Simulated values only; they are not observed drift.")

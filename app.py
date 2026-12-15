@@ -21,7 +21,7 @@ from shiftcheck.categories import looks_like_identifier
 from shiftcheck.plots import build_roc_figure, build_calibration_figure
 from shiftcheck.session import fingerprint, current_result
 from shiftcheck.shift_compat import feature_compatibility, id_overlap
-from ui_tabs import show_downloads, show_shift, show_subgroups
+from ui_tabs import show_extended, show_contrasts, show_stress_extended, show_downloads, show_shift, show_subgroups
 from shiftcheck.validation import (
     CohortMapping,
     ValidationError,
@@ -305,7 +305,9 @@ def _show_calibration(calibration, metrics):
             return
         rows = [{"Bin": r["bin"], "Interval": r["interval"], "n": r["n"], "Events": r["events"],
                  "Mean predicted": f"{r['mean_predicted']:.4f}" if r["n"] else "N/A — empty bin",
-                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin"}
+                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin",
+                 "95% Wilson interval": (f"{r['rate_lower']:.4f} to {r['rate_upper']:.4f}"
+                                         if r.get("rate_lower") is not None else "N/A")}
                 for r in table["bins"]]
         st.dataframe(pd.DataFrame(rows).set_index("Bin"), width="stretch")
         st.caption(f"Bin counts sum to {total} of {table['n']} observations; {sum(r['n'] == 0 for r in table['bins'])} empty bin(s).")
@@ -349,7 +351,9 @@ def _show_stress(stress):
         st.markdown(f"**{table['cohort']}**")
         rows = [{"Bin": r["bin"], "Interval": r["interval"], "n": r["n"], "Events": r["events"],
                  "Mean predicted": f"{r['mean_predicted']:.4f}" if r["n"] else "N/A — empty bin",
-                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin"}
+                 "Observed rate": f"{r['observed_rate']:.4f}" if r["n"] else "N/A — empty bin",
+                 "95% Wilson interval": (f"{r['rate_lower']:.4f} to {r['rate_upper']:.4f}"
+                                         if r.get("rate_lower") is not None else "N/A")}
                 for r in table["bins"]]
         st.dataframe(pd.DataFrame(rows).set_index("Bin"), width="stretch")
     st.plotly_chart(build_calibration_figure(stress["tables"]), width="stretch",
@@ -418,6 +422,8 @@ def _show_tabs(res) -> None:
             else:
                 kind = "labeled" if summary["labeled"] else "unlabeled"
                 _show_results(part, f"{summary['cohort']} cohort ({kind})")
+            show_extended(part)
+        show_contrasts(res)
     with tabs["Calibration"]:
         if res["calibration"] is not None:
             _show_calibration(res["calibration"], metrics)
@@ -430,6 +436,7 @@ def _show_tabs(res) -> None:
     with tabs["Stress Testing"]:
         if res["stress"] is not None:
             _show_stress(res["stress"])
+            show_stress_extended(res["stress"])
         else:
             st.info("Stress testing requires a labeled evaluation cohort with probabilities.")
     with tabs["Downloads"]:
@@ -496,7 +503,12 @@ def _demo() -> None:
     current_result(st.session_state, DEMO_KEY, fp, valid=True)
     if st.button("Run Evaluation", type="primary", key="run_demo"):
         result = analyze(ref, ev, n_bins=n_bins, stress=stress_settings, subgroup=subgroup,
-                         features=demo.FEATURES, constructed_shift=scenario == demo.AGE_SHIFT)
+                         features=demo.FEATURES, constructed_shift=scenario == demo.AGE_SHIFT,
+                         contrast_independent=True,
+                         contrast_note=("Reference and comparison are patient-disjoint holdouts, so independent-sample "
+                                        "bootstrap differences apply. The age-enriched cohort is a subset of the original "
+                                        "comparison; the two comparison cohorts are nested and no difference between "
+                                        "them is inferred."))
         result["settings"] = run_metadata(
             DEMO, scenario, app_version=__version__, subgroup=subgroup,
             features="; ".join(f"{k}:{v}" for k, v in demo.FEATURES.items()),
@@ -594,8 +606,19 @@ def _comparison() -> None:
 
     if st.button("Run Comparison", type="primary", disabled=ref is None, key="run_cmp"):
         features = {c: report["compatible"][c] for c in selected}
+        independent, note = True, ("Assumes the two files are independent samples with no shared patients; "
+                                   "no ID column was mapped on both files, so this could not be checked.")
+        if ref_id == ev_id:
+            independent, note = False, "the two files are byte-identical, so the cohorts are not independent"
+        elif ref_idc is not None and ev_idc is not None:
+            shared = id_overlap(ref_df, ev_df, ref_idc, ev_idc)["shared_distinct"]
+            if shared:
+                independent, note = False, (f"{shared:,} ID value(s) occur in both files, so the cohorts may "
+                                            "overlap (dependent samples)")
+            else:
+                note = "Assumes independent samples; the mapped ID columns share no values."
         result = analyze(ref, ev, n_bins=n_bins, stress=stress_settings, subgroup=subgroup,
-                         features=features)
+                         features=features, contrast_independent=independent, contrast_note=note)
         result["settings"] = run_metadata(
             COMPARISON, "uploaded reference vs evaluation (actual data)", app_version=__version__,
             subgroup=subgroup, features="; ".join(f"{k}:{v}" for k, v in features.items()),
