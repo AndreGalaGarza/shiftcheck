@@ -330,7 +330,19 @@ All of: (a) `main` at tested SHA, pushed, CI green, working tree clean; (b) full
 | 2026-12-15 | P1-06 deployment | PARTIALLY COMPLETE | signed-out HTTP 200 for <https://shiftcheck.streamlit.app/> (cookie handshake), health endpoint 303; **demo run and commit correspondence not verifiable by agent** → H7 |
 | 2026-12-15 | P1-07/P1-08 provenance + predictors | COMPLETE (agent review) | `docs/uci-provenance-review.md` re-read: hash, CC BY 4.0, timing table; no new defect found; `number_diagnoses` timing remains unverified/documented; model retained; **V7 sign-off HUMAN-ONLY** |
 | 2026-12-15 | P1-09 owner packet | COMPLETE | `docs/FINAL_STUDENT_CHECKLIST.md` Steps 0–4 (expected values included) is the packet |
-| — | P1-10 owner V0–V8, V7, V11 | HUMAN-ONLY, NOT STARTED | awaiting owner |
-| — | P1-11 … P6-20 | NOT STARTED | — |
+| 2026-12-15 | P1-10 owner V0–V8, V7, V11 | HUMAN-ONLY, NOT STARTED | awaiting owner; checklist updated to test the candidate branch |
+| 2026-12-15 | P1-12/P1-13 baseline tag | COMPLETE | tag `submission-safe-baseline` → `0fefa35` (main); ledger declared non-authoritative |
+| 2026-12-15 | P2-01…P2-11, P2-13, P2-14 | IMPLEMENTED BUT UNVERIFIED (owner review pending) | branch `phase2-stats`; `shiftcheck/{uncertainty,calibration_fit,extra_metrics}.py`; `docs/extended-verification.md`; 317 tests pass (local fresh, clean clone, CI green on branch) |
+| — | P2-12 parent-resample contrast for nested cohorts | DEFERRED | not needed; nested cohorts are intentionally not contrasted |
+| 2026-12-15 | P3-01…P3-09 | COMPLETE (agent evidence) | `docs/simulation/` README (pre-specified), RESULTS.md, INTERPRETATION.md, `scripts/simulation_study.py`, `tests/test_simulation_study.py`; full run 286 s |
+| 2026-12-15 | P3-10 end-to-end app tests | IMPLEMENTED BUT UNVERIFIED | `tests/test_integration.py` additions |
+| 2026-12-15 | P4-01 Wasserstein, P4-02 JSD | IMPLEMENTED BUT UNVERIFIED | `shiftcheck/shift.py`; tests in `tests/test_shift.py` |
+| — | P4-03 PSI | DEFERRED (by decision) | threshold-dependent; documented in methodology |
+| 2026-12-15 | P4-09 HTML report | IMPLEMENTED BUT UNVERIFIED | `shiftcheck/report.py`, `tests/test_report.py`; PDF = print-to-PDF |
+| — | P4-04, P4-05, P4-06, P4-07, P4-08, P4-10, P4-11 | DEFERRED / NOT STARTED | feature freeze 2026-12-15; P4-11 verified under P6-09 |
+| 2026-12-15 | P5-01, P5-03, P5-04, P5-05, P5-06 | IMPLEMENTED BUT UNVERIFIED (owner reads) | `docs/methodology.md`, `docs/agentic-evidence.md`, `AI_USAGE.md`, `docs/agentic_tutorial.md`, README |
+| 2026-12-15 | P6-03 clean clone + UCI regeneration (candidate `403520b`) | COMPLETE (agent) | fresh venv, 317 passed; four demo artifacts byte-identical to committed |
+| — | P5-02 methods report, P5-07/08 audits, P6-01/02/04/07 | see next entries | |
+| — | Remaining owner tasks (P1-10, P6-05, -06, -08, -13, -14, -16, -17) | HUMAN-ONLY, NOT STARTED | |
 
 **Exact next eligible task when implementation is authorized: P1-01** (session preflight), followed by P1-02…P1-09 in order.
