@@ -160,3 +160,20 @@ def test_log_loss_hand_sklearn_and_infinite_case():
 
 def test_default_seed_constant():
     assert BOOT_SEED == 42
+
+
+def test_stress_tables_carry_wilson_intervals():
+    import numpy as np
+    from shiftcheck.analysis import add_bin_intervals  # noqa: F401
+    from shiftcheck import demo
+    from shiftcheck.analysis import analyze
+    from shiftcheck.validation import validate_cohort
+    ref = validate_cohort(demo.load_file(demo.REFERENCE_FILE)[0], demo.MAPPING, cohort="Reference")
+    ev = validate_cohort(demo.load_file(demo.SCENARIOS[demo.AGE_SHIFT])[0], demo.MAPPING, cohort="Evaluation")
+    r = analyze(ref, ev, n_bins=10, stress=(-1.0, 1.0), bootstrap_b=50, contrast_independent=True)
+    for table in r["stress"]["tables"]:
+        for row in table["bins"]:
+            if row["n"]:
+                assert row["rate_lower"] <= row["observed_rate"] <= row["rate_upper"]
+            else:
+                assert row["rate_lower"] is None

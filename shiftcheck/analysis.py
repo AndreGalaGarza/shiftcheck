@@ -97,9 +97,10 @@ def analyze(reference: ValidatedCohort | None, evaluation: ValidatedCohort, *, n
         extended, rep = compute_extended(c, metrics, seed=BOOT_SEED + i, b=bootstrap_b)
         parts.append({"metrics": metrics, "summary": c.to_dict(), "extended": extended})
         reps.append(rep)
-    if calibration:
-        for table in calibration["tables"]:
-            add_bin_intervals(table)
+    for block in (calibration, stressed):   # stress tables get Wilson intervals too
+        for table in (block or {}).get("tables", []):
+            if table.get("status", "valid") == "valid":
+                add_bin_intervals(table)
     contrasts = None
     if reference is not None:
         contrasts = {"status": "unavailable", "rows": [], "reason": None}
