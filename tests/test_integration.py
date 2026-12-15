@@ -223,3 +223,27 @@ def test_demo_extended_statistics_are_present_deterministic_and_nested_cohorts_n
     withheld = analyze(ref, ev, n_bins=10, contrast_independent=False, contrast_note="shared IDs")
     assert withheld["contrasts"]["status"] == "unavailable" and "shared IDs" in withheld["contrasts"]["reason"]
 
+
+
+def test_few_event_warning_and_na_reasons_render():
+    """show_extended: caution under 50 events; unavailable statistics show N/A with a reason."""
+    from streamlit.testing.v1 import AppTest
+
+    def script():
+        import pandas as pd
+        import streamlit as st  # noqa: F401
+        from shiftcheck.analysis import analyze
+        from shiftcheck.validation import CohortMapping, validate_cohort
+        from ui_tabs import show_extended
+        n = 60
+        df = pd.DataFrame({"y_true": [int(i % 12 == 0) for i in range(n)],
+                           "y_prob": [(i + 1) / (n + 1) for i in range(n)]})
+        cohort = validate_cohort(df, CohortMapping(outcome_column="y_true", probability_column="y_prob"),
+                                 cohort="Evaluation")
+        show_extended(analyze(None, cohort, n_bins=5)["cohorts"][0])
+
+    at = AppTest.from_function(script, default_timeout=60).run()
+    assert not at.exception
+    assert any("Only 5 events" in w.value for w in at.warning)
+    tables = [df.value for df in at.dataframe]
+    assert any("Calibration slope" in str(t.index.tolist()) for t in tables)

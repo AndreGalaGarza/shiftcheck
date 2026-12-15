@@ -151,6 +151,10 @@ def show_extended(part) -> None:
     name, m = part["summary"]["cohort"], part["metrics"]
     st.markdown(f"**{name}: uncertainty and extended statistics**")
     boot = ext["bootstrap"]
+    n_events = m.n_events.value if m.n_events.is_valid else None
+    if n_events is not None and n_events < 50:
+        st.warning(f"Only {int(n_events)} events: in the project's simulation study the AUROC bootstrap "
+                   "interval undercovered when events were few (below about 50), so treat intervals as optimistic.")
     rows = [("AUROC", m.auroc.display_text(4), _ci_text(ext["intervals"]["auroc"])),
             ("Brier score", m.brier.display_text(4), _ci_text(ext["intervals"]["brier"])),
             ("Observed prevalence", m.prevalence.display_text(4), _ci_text(ext["intervals"]["prevalence"])),
