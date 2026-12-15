@@ -50,3 +50,26 @@ def test_prediction_shift_unavailable_without_probabilities():
     f = pd.DataFrame({"x": [1, 2]})
     out = compute_shift(f, f, {"x": "numeric"}, np.array([.1, .2]), None)
     assert out["prediction"]["status"] == "unavailable" and out["numeric"][0]["ks"] == 0
+
+
+def test_wasserstein_and_jensen_shannon_hand_cases_and_scipy():
+    import numpy as np
+    from scipy.spatial.distance import jensenshannon
+    from scipy.stats import wasserstein_distance
+    from shiftcheck.shift import compute_categorical_shift, compute_numeric_shift
+    # point masses 0 vs 3: moving all mass a distance of 3 => W1 = 3 (feature units), by hand
+    assert compute_numeric_shift([0.0, 0.0], [3.0, 3.0], name="x")["wasserstein"] == 3.0
+    same = compute_numeric_shift([1.0, 2.0, 5.0], [5.0, 1.0, 2.0], name="x")
+    assert same["wasserstein"] == 0.0 and same["ks"] == 0.0
+    a, b = [1.0, 2.0, 4.0, 9.0], [2.0, 3.0, 8.0, 10.0, 12.0]
+    assert compute_numeric_shift(a, b, name="x")["wasserstein"] == pytest.approx(wasserstein_distance(a, b), abs=1e-12)
+    # JSD (base 2): identical 0; disjoint supports 1; ref A:3,B:1 vs eval A:1,B:3 by hand
+    assert compute_categorical_shift(["A", "B"], ["A", "B"], name="c")["jsd"] == 0.0
+    assert compute_categorical_shift(["A", "A"], ["B", "B"], name="c")["jsd"] == pytest.approx(1.0, abs=1e-12)
+    r = compute_categorical_shift(["A"] * 3 + ["B"], ["A"] + ["B"] * 3, name="c")
+    p, q = np.array([.75, .25]), np.array([.25, .75])
+    m = (p + q) / 2
+    hand = 0.5 * (p * np.log2(p / m)).sum() + 0.5 * (q * np.log2(q / m)).sum()
+    assert r["jsd"] == pytest.approx(hand, abs=1e-12)
+    assert r["jsd"] == pytest.approx(jensenshannon(p, q, base=2) ** 2, abs=1e-12)   # SciPy returns the distance
+    assert compute_categorical_shift([], [], name="c")["jsd"] is None

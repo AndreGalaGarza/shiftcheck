@@ -71,7 +71,8 @@ def show_shift(res) -> None:
     rows = []
     for item in numeric:
         row = {"Feature": item["feature"],
-               "KS": _fmt(item["ks"]) if item["status"] == "valid" else f"N/A — {item['reason']}"}
+               "KS": _fmt(item["ks"]) if item["status"] == "valid" else f"N/A — {item['reason']}",
+               "Wasserstein (feature units)": _fmt(item.get("wasserstein"), 4) if item["status"] == "valid" else "N/A"}
         for side, tag in (("reference", "Ref"), ("evaluation", "Eval")):
             d = item[side]
             row[f"{tag} used / total"] = "N/A" if d is None else f"{d['n_valid']} / {d['n_total']}"
@@ -82,13 +83,16 @@ def show_shift(res) -> None:
         rows.append(row)
     st.markdown("**Numeric features and predicted probability (KS statistic)**")
     st.dataframe(pd.DataFrame(rows).set_index("Feature"), width="stretch")
-    st.caption("Missing and non-finite values are excluded from KS and counted above.")
+    st.caption("Missing and non-finite values are excluded from KS and Wasserstein and counted above. "
+               "Wasserstein is the average distance mass must move, in the feature's own units; "
+               "Jensen–Shannon (0 to 1) complements TVD. Descriptive effect sizes, no thresholds.")
     categorical = shift["categorical"]
     if categorical:
         st.markdown("**Categorical features (total variation distance; Missing is a category)**")
         st.dataframe(pd.DataFrame([
             {"Feature": c["feature"],
              "TVD": _fmt(c["tvd"]) if c["status"] == "valid" else f"N/A — {c['reason']}",
+             "Jensen–Shannon (base 2)": _fmt(c.get("jsd")) if c["status"] == "valid" else "N/A",
              "Ref n": c["reference"]["n_total"], "Ref missing": _missing(c["reference"]),
              "Eval n": c["evaluation"]["n_total"], "Eval missing": _missing(c["evaluation"]),
              "Categories": len(c["categories"])} for c in categorical]).set_index("Feature"),

@@ -175,15 +175,15 @@ def export_aggregate_tables(analysis: dict, settings: dict) -> dict[str, bytes]:
         for item in [shift["prediction"], *shift["numeric"]]:
             for side in ("reference", "evaluation"):
                 numeric_rows.append({**run, "feature": item["feature"], "cohort": side,
-                                     "ks": item["ks"], "status": item["status"],
+                                     "ks": item["ks"], "wasserstein": item.get("wasserstein"), "status": item["status"],
                                      "reason": item["reason"], **(item[side] or {})})
         files["numeric_shift.csv"] = _csv(
-            lead + ["feature", "cohort", "ks", "status", "reason", "n_total", "n_valid", "n_missing",
+            lead + ["feature", "cohort", "ks", "wasserstein", "status", "reason", "n_total", "n_valid", "n_missing",
                     "n_nonfinite", "missing_rate", "mean", "q25", "median", "q75", "min", "max"],
             numeric_rows)
         category_rows = []
         for item in shift["categorical"]:
-            base = {**run, "feature": item["feature"], "tvd": item["tvd"], "status": item["status"],
+            base = {**run, "feature": item["feature"], "tvd": item["tvd"], "jsd": item.get("jsd"), "status": item["status"],
                     "reason": item["reason"],
                     "reference_n": item["reference"]["n_total"],
                     "evaluation_n": item["evaluation"]["n_total"],
@@ -196,7 +196,7 @@ def export_aggregate_tables(analysis: dict, settings: dict) -> dict[str, bytes]:
                 category_rows += [{**base, **c} for c in item["categories"]] or [base]
         files["categorical_shift.csv"] = _csv(
             lead + ["feature", "category", "reference_count", "reference_proportion",
-                    "evaluation_count", "evaluation_proportion", "tvd", "reference_n",
+                    "evaluation_count", "evaluation_proportion", "tvd", "jsd", "reference_n",
                     "evaluation_n", "reference_missing_rate", "evaluation_missing_rate",
                     "status", "reason"], category_rows)
 

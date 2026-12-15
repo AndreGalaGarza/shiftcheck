@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from scipy.stats import ks_2samp
+from scipy.stats import ks_2samp, wasserstein_distance
 
 from .categories import category_labels
 
@@ -39,12 +39,16 @@ def compute_numeric_shift(reference, evaluation, *, name: str) -> dict:
     ref, r = _numeric_side(reference)
     ev, e = _numeric_side(evaluation)
     result = {"feature": name, "type": "numeric", "reference": ref, "evaluation": ev,
-              "ks": None, "status": "unavailable", "reason": None, "histogram": None}
+              "ks": None, "wasserstein": None, "status": "unavailable", "reason": None,
+              "histogram": None}
     empty = [side for side, v in zip(SIDES, (r, e)) if not v.size]
     if empty:
         result["reason"] = f"no finite nonmissing values in the {' and '.join(empty)} cohort"
         return result
     result["ks"] = float(ks_2samp(r, e).statistic)
+    with np.errstate(over="ignore", invalid="ignore"):
+        w = float(wasserstein_distance(r, e))   # 1-Wasserstein distance, in the feature's own units
+    result["wasserstein"] = w if np.isfinite(w) else None
     result["status"] = "valid"
     values = np.concatenate([r, e])
     with np.errstate(over="ignore"):
@@ -64,7 +68,7 @@ def compute_categorical_shift(reference, evaluation, *, name: str) -> dict:
     labels = category_labels(series, MISSING)
     counts = [pd.Series(v, dtype=object).value_counts().to_dict() for v in labels]
     totals = [len(v) for v in labels]
-    result = {"feature": name, "type": "categorical", "tvd": None, "status": "unavailable",
+    result = {"feature": name, "type": "categorical", "tvd": None, "jsd": None, "status": "unavailable",
               "reason": None, "categories": []}
     for side, c, total in zip(SIDES, counts, totals):
         missing = int(c.get(MISSING, 0))
@@ -83,6 +87,11 @@ def compute_categorical_shift(reference, evaluation, *, name: str) -> dict:
     result["tvd"] = min(1.0, float(0.5 * np.abs(
         np.array([c["reference_proportion"] for c in result["categories"]])
         - np.array([c["evaluation_proportion"] for c in result["categories"]])).sum()))
+    ref_p = np.array([c["reference_proportion"] for c in result["categories"]])
+    ev_p = np.array([c["evaluation_proportion"] for c in result["categories"]])
+    m = 0.5 * (ref_p + ev_p)       # Jensen-Shannon divergence, base 2 (bounded in [0, 1]); 0*log 0 = 0
+    kl = lambda a: float(np.sum(np.where(a > 0, a * np.log2(np.where(a > 0, a, 1) / np.where(m > 0, m, 1)), 0.0)))
+    result["jsd"] = min(1.0, max(0.0, 0.5 * kl(ref_p) + 0.5 * kl(ev_p)))
     result["status"] = "valid"
     return result
 

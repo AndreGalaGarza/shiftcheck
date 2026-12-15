@@ -67,6 +67,8 @@ from exports.
 
 **Log-loss.** −mean[y ln p + (1−y) ln(1−p)] without clipping; N/A (infinite) if any event has p = 0 or any non-event has p = 1. Log-loss and calibration statistics under the artificial stress transformation are simulated values.
 
+**Complementary shift measures (descriptive, no thresholds).** *1-Wasserstein distance* between the finite nonmissing values of a numeric feature in the two cohorts (`scipy.stats.wasserstein_distance`): the average distance probability mass must move, in the feature's own units, so it is not comparable across features with different units. *Jensen–Shannon divergence* (base 2, range 0 to 1) between the two category distributions over the union of categories including Missing: `JSD = ½·KL(P‖M) + ½·KL(Q‖M)`, `M = (P+Q)/2`, with 0·log 0 = 0; the square root is the Jensen–Shannon distance returned by SciPy. Both are shown beside KS and TVD, with the same missingness denominators; no p-values, alerts or cut-offs. The Population Stability Index was not implemented: it depends on arbitrary binning and smoothing and is conventionally read against fixed thresholds, which the project excludes.
+
 **Limitations.** Intervals describe sampling variability for the cohort as given; they do not cover model or data-collection uncertainty, dependence between rows, or temporal/external validity. None are used as pass/fail criteria.
 
 ## References
