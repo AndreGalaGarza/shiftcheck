@@ -17,6 +17,13 @@
   observed drift. There are no drift p-values, alerts or thresholds.
 - Predictor availability at discharge rests on source descriptions;
   `number_diagnoses` was omitted for that reason (see `spec-deviations.md`).
+- The cohort does not filter on discharge disposition. Of the 71,518 selected encounters,
+  1,309 (1.83%) ended in death (codes 11, 19, 20, 21; none has a 30-day readmission
+  recorded) and 547 (0.76%) in hospice discharge (codes 13, 14; 24 have one). Patients
+  who died could not be readmitted, so the outcome prevalence, the fitted model and all
+  demonstration metrics include them as non-events; the effect of removing them was not
+  evaluated. (Verified 2026-12-16 from the pinned UCI archive and the pipeline's own
+  selection; the model and demo files are unchanged.)
 - Excluding race and gender from predictors does not establish fairness.
 - Small subgroups are unstable even above the warning thresholds.
 - Strict validation rejects files with any invalid required value.

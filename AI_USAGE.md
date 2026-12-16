@@ -25,3 +25,6 @@ Listed in `docs/agentic-evidence.md`: red CI that passed locally, an unreadable 
 
 ## Limits
 Agent summaries are not evidence; passing tests do not establish scientific validity. The demo model is a fixed baseline; predictor availability at discharge for one variable is unverified; simulation results describe only the simulated scenarios; no clinical validation or external feedback exists. Data: UCI Diabetes 130-US Hospitals (CC BY 4.0).
+
+## Video presentation script (2026-12-16)
+At the owner's direction, Claude Code drafted the complete word-for-word presentation script, `docs/VIDEO_SCRIPT.md`, from the implementation, the verified results and the recorded development history. It is kept in the repository for transparency. **Owner approval (2026-12-16):** the owner confirmed having personally read, reviewed, understood and approved the complete script, and will narrate it. This approval covers the script only; the video is not yet recorded, reviewed or submitted.
