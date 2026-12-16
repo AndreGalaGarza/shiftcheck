@@ -6,9 +6,9 @@ Do the steps in order. Only you fill in blanks. Statuses: `PASS`, `FAIL`,
 affected steps. Agent evidence (`acceptance-evidence.md`,
 `core-verification.md`, `screenshots/`) is for comparison, not a substitute.
 
-> **Status 2026-12-16:** V1–V8 and V11 are recorded and `phase2-stats` is merged into
-> `main`; the branch instructions below are history. Submission status is under
-> "Final submission (official instructions)" at the end of Steps 7–8.
+> **PROJECT COMPLETE (2026-12-16):** both Canvas assignments were submitted; grading is
+> pending. The steps below are a historical record. See "Final submission (official
+> instructions)" at the end. Keep the video's U-M Viewer access through **Dec 31, 2026**.
 
 ## Which version to check (read first)
 Baseline = tag `submission-safe-baseline` (main). The enhancements (confidence intervals,
@@ -258,19 +258,19 @@ Follow `docs/VIDEO_OUTLINE.md`.
 - URL: <https://drive.google.com/file/d/1P5fabqDyNwldyg3Uquno30EJ2DEFUS8F/view>
 - Length: **9 min 28 s** (owner-reported; recorded and edited, all script sections except optional Section 8).
 - Audio/captions checked: **owner-reported 2026-12-16:** watched and reviewed the entire final video; automatic captions were generated, compared with the approved script by ChatGPT and corrected with AI assistance; the original caption track was disabled and the corrected track was seen enabled in signed-out Incognito Chrome. The final video and both VTT files (original, corrected) are saved locally and on Google Drive. The agent has not seen the video or the caption files.
-- Private-window access checked: **owner-reported:** accessible without signing in. **Agent check 2026-12-16:** an anonymous request returned the file page titled `BIOSTAT 615 SHIFTCheck Video.mp4` with no sign-in redirect (playback not tested). **This does not yet match the required sharing setting** (see below).
+- Access checks: before restriction, **owner-reported** that the link and corrected captions worked in signed-out Incognito Chrome. Access was then changed to University of Michigan, Viewer (**owner-reported; ChatGPT verified the settings screenshot**). **Agent check 2026-12-16, after the change:** an anonymous request returned HTTP 401. A classmate signed into their own U-M account opened and watched it (**owner-reported**).
 
 ## Step 8. Submit (30 min; aim for Dec 16)
 ```bash
 git status --short --branch && git log -1 --format=%H && gh run list --limit 1
 ```
 - [ ] Tested and demonstrated commit equals the submitted repository state.
-- [ ] Any AI-use disclosure the course requires is included.
-- [ ] Canvas, **Code** assignment (Website URL, one link): <https://github.com/AndreGalaGarza/shiftcheck>
-- [ ] Canvas, **Video** assignment (Website URL, one link): the video URL in Step 7.
+- [x] Any AI-use disclosure the course requires is included (video and `AI_USAGE.md`).
+- [x] Canvas, **Code** assignment (Website URL, one link): <https://github.com/AndreGalaGarza/shiftcheck>
+- [x] Canvas, **Video** assignment (Website URL, one link): the video URL in Step 7.
       The app URL (<https://shiftcheck.streamlit.app/>) is in the README, not submitted separately.
-- [ ] Repository and app open signed out; video opens with U-M sign-in only (Viewer).
-- Commit: ______  CI: ______  Submitted at: ______  Receipt saved at: ______
+- [x] Repository and app open signed out; video opens with U-M sign-in only (Viewer).
+- Commit at submission: `fbe587a` (latest `main` commit at that time; later commits are administrative records only)  CI: success  Submitted: **Code Dec 16, 2026 5:25 PM ET; Video 5:27 PM ET** (owner-reported; ChatGPT verified the confirmation screenshots)  Receipts saved: **owner-confirmed, locally and on Google Drive**
 - **V10** decision: ______
 
 ## Final submission (official instructions, received 2026-12-16)
@@ -289,16 +289,29 @@ submissions. No ZIP, source upload, MP4 or VTT goes to Canvas.
 | Fresh-clone instructions | Agent clean clones: fresh venv, 317 passed (`403520b`); 318 passed (`ce1f568`). Code and requirements unchanged since `ce1f568` |
 | App works in a private window | Owner-reported 2026-12-15 (Step 6) |
 
-**Video (20 points)**
+**Video (20 points).** Unless marked "agent", each entry is the owner's confirmation.
 
 | Requirement | Evidence | State |
 |---|---|---|
-| MP4 on U-M Google Drive | Owner-reported Google Drive upload | **Confirm it is the U-M account** |
-| General access: University of Michigan; role: Viewer | Link currently opens without sign-in | **Owner action** |
-| A classmate, signed into their own U-M account, opens and plays it | None yet | **Owner action** |
-| Link and sharing keep working through Dec 31, 2026 | Future | Owner |
-| At least 3 min (5–10 recommended) | 9:28, owner-reported | Met |
-| Audible narration | Owner watched the video; captions generated from it | Met (owner-reported) |
-| Tool purpose and users; agentic tools, one or two examples, correctness checks | Approved `VIDEO_SCRIPT.md` sections 1 and 9; caption-to-script comparison (owner-reported) | Met (owner-reported) |
-| Software imagery is authentic capture, none AI-generated or altered | Raw takes are Snipping Tool screen recordings | **Owner to confirm for the edited file** |
+| MP4 on U-M Google Drive; general access University of Michigan, Viewer | Owner; ChatGPT verified the sharing-settings screenshot; anonymous request returns 401 (agent) | Met |
+| A classmate, signed into their own U-M account, opens and plays it | Owner | Met |
+| Link and sharing keep working through Dec 31, 2026 | Ongoing | **Owner: do not change before then** |
+| At least 3 min (5–10 recommended) | 9:28 | Met |
+| Audible narration; full video reviewed | Owner | Met |
+| Tool purpose and users; agentic tools, examples, correctness checks | All intended script sections (optional Section 8 omitted) | Met |
+| Software imagery authentic, none AI-generated or altered | Owner | Met |
 
+**Known limitation:** the classmate reported that captions were not available on their phone
+but were available on a computer. Captions are not a stated requirement.
+
+## Submission record (2026-12-16)
+
+| Assignment | Points | Submitted (ET) | Attempt | URL | Grade |
+|---|---|---|---|---|---|
+| Final Project Code Repository Submission | 60 | Dec 16, 5:25 PM | 1 | <https://github.com/AndreGalaGarza/shiftcheck> | Pending |
+| Final Project Video Submission | 20 | Dec 16, 5:27 PM | 1 | <https://drive.google.com/file/d/1P5fabqDyNwldyg3Uquno30EJ2DEFUS8F/view> | Pending |
+
+Source: owner report, with ChatGPT's inspection of both Canvas confirmation screenshots; the
+agent did not see Canvas or the screenshots. Both preceded the deadline (last one 22 h 3 min
+early). Owner-confirmed preservation, locally and on Google Drive: final MP4, original and
+corrected VTT files, and both confirmation screenshots (not stored in this repository).
