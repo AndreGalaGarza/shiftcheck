@@ -218,9 +218,9 @@ Reference unchanged: not separately reported  Direction actually observed: Brier
 
 **V11 sign-off** (owner types name and date personally)
 
-Name: ______________________
+Name: Andre Gala-Garza
 
-Date signed: ______________________
+Date signed: 2026-12-16
 
 Evaluation date: 2026-12-15  commit: tested on `phase2-stats` (later fixed `9324546`)  manifest: `data/demo_manifest.json` unchanged
 Defects, fixes and reruns: owner noticed stress-tab calibration tables showed N/A Wilson intervals while the chart caption mentioned them; fixed in `9324546` (`tests/test_extended_stats.py::test_stress_tables_carry_wilson_intervals`); the stress tab should be re-looked at once, see Action 9.

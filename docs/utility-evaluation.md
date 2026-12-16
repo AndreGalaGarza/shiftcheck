@@ -24,6 +24,6 @@ checklist and that they accurately represent the evaluation and the assistance r
 
 ## Owner sign-off (to be typed by the owner personally)
 
-Name: ______________________
+Name: Andre Gala-Garza
 
-Date: ______________________
+Date: 2026-12-16
