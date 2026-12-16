@@ -223,7 +223,7 @@ Name: Andre Gala-Garza
 Date signed: 2026-12-16
 
 Evaluation date: 2026-12-15  commit: tested on `phase2-stats` (later fixed `9324546`)  manifest: `data/demo_manifest.json` unchanged
-Defects, fixes and reruns: owner noticed stress-tab calibration tables showed N/A Wilson intervals while the chart caption mentioned them; fixed in `9324546` (`tests/test_extended_stats.py::test_stress_tables_carry_wilson_intervals`); the stress tab should be re-looked at once, see Action 9.
+Defects, fixes and reruns: owner noticed stress-tab calibration tables showed N/A Wilson intervals while the chart caption mentioned them; fixed in `9324546` (`tests/test_extended_stats.py::test_stress_tables_carry_wilson_intervals`); the owner rechecked the stress tab on the public app (Step 6; line updated 2026-12-16 after signing).
 
 ## Step 5. Whole-app and clean-clone review, V9 (20 min)
 ```bash
