@@ -6,6 +6,10 @@ Do the steps in order. Only you fill in blanks. Statuses: `PASS`, `FAIL`,
 affected steps. Agent evidence (`acceptance-evidence.md`,
 `core-verification.md`, `screenshots/`) is for comparison, not a substitute.
 
+> **Status 2026-12-16:** V1–V8 and V11 are recorded and `phase2-stats` is merged into
+> `main`; the branch instructions below are history. Submission status is under
+> "Final submission (official instructions)" at the end of Steps 7–8.
+
 ## Which version to check (read first)
 Baseline = tag `submission-safe-baseline` (main). The enhancements (confidence intervals,
 calibration regression, PR/log-loss, Wasserstein/Jensen–Shannon, HTML report, simulation
@@ -251,8 +255,10 @@ your local run. In the Streamlit Cloud settings, confirm the app deploys
 
 ## Step 7. Video, V10 (1–2 h)
 Follow `docs/VIDEO_OUTLINE.md`.
-- URL: ______  Length: **9 min 28 s (owner-reported 2026-12-16; recorded and edited, all script sections except optional Section 8; uploaded to Google Drive; automatic captions still generating)**  Audio/captions checked: ______
-- Private-window access checked: ______
+- URL: <https://drive.google.com/file/d/1P5fabqDyNwldyg3Uquno30EJ2DEFUS8F/view>
+- Length: **9 min 28 s** (owner-reported; recorded and edited, all script sections except optional Section 8).
+- Audio/captions checked: **owner-reported 2026-12-16:** watched and reviewed the entire final video; automatic captions were generated, compared with the approved script by ChatGPT and corrected with AI assistance; the original caption track was disabled and the corrected track was seen enabled in signed-out Incognito Chrome. The final video and both VTT files (original, corrected) are saved locally and on Google Drive. The agent has not seen the video or the caption files.
+- Private-window access checked: **owner-reported:** accessible without signing in. **Agent check 2026-12-16:** an anonymous request returned the file page titled `BIOSTAT 615 SHIFTCheck Video.mp4` with no sign-in redirect (playback not tested). **This does not yet match the required sharing setting** (see below).
 
 ## Step 8. Submit (30 min; aim for Dec 16)
 ```bash
@@ -260,8 +266,39 @@ git status --short --branch && git log -1 --format=%H && gh run list --limit 1
 ```
 - [ ] Tested and demonstrated commit equals the submitted repository state.
 - [ ] Any AI-use disclosure the course requires is included.
-- [ ] Canvas: repository URL, video URL, deployment URL
-      (<https://shiftcheck.streamlit.app/>).
-- [ ] Links open signed out / with U-M access as intended.
+- [ ] Canvas, **Code** assignment (Website URL, one link): <https://github.com/AndreGalaGarza/shiftcheck>
+- [ ] Canvas, **Video** assignment (Website URL, one link): the video URL in Step 7.
+      The app URL (<https://shiftcheck.streamlit.app/>) is in the README, not submitted separately.
+- [ ] Repository and app open signed out; video opens with U-M sign-in only (Viewer).
 - Commit: ______  CI: ______  Submitted at: ______  Receipt saved at: ______
 - **V10** decision: ______
+
+## Final submission (official instructions, received 2026-12-16)
+The owner supplied the substance of `project_final_code.html` and
+`project_final_video.html`. Both are due **Thu Dec 17, 2026, 3:30 p.m. ET**, no late
+submissions. No ZIP, source upload, MP4 or VTT goes to Canvas.
+
+**Code (60 points)**
+
+| Requirement | Evidence (2026-12-16) |
+|---|---|
+| Public repository | GitHub API reports `public` (agent) |
+| App URL near top of README; users, methods with references, walkthrough, verification, credits, documentation and reports linked | `README.md` (agent) |
+| LICENSE, data licence | MIT; UCI CC BY 4.0 credited |
+| No secrets or private data | Pattern scan of all history found no keys or passwords and no raw data or archive files (agent; a pattern scan is not proof) |
+| Fresh-clone instructions | Agent clean clones: fresh venv, 317 passed (`403520b`); 318 passed (`ce1f568`). Code and requirements unchanged since `ce1f568` |
+| App works in a private window | Owner-reported 2026-12-15 (Step 6) |
+
+**Video (20 points)**
+
+| Requirement | Evidence | State |
+|---|---|---|
+| MP4 on U-M Google Drive | Owner-reported Google Drive upload | **Confirm it is the U-M account** |
+| General access: University of Michigan; role: Viewer | Link currently opens without sign-in | **Owner action** |
+| A classmate, signed into their own U-M account, opens and plays it | None yet | **Owner action** |
+| Link and sharing keep working through Dec 31, 2026 | Future | Owner |
+| At least 3 min (5–10 recommended) | 9:28, owner-reported | Met |
+| Audible narration | Owner watched the video; captions generated from it | Met (owner-reported) |
+| Tool purpose and users; agentic tools, one or two examples, correctness checks | Approved `VIDEO_SCRIPT.md` sections 1 and 9; caption-to-script comparison (owner-reported) | Met (owner-reported) |
+| Software imagery is authentic capture, none AI-generated or altered | Raw takes are Snipping Tool screen recordings | **Owner to confirm for the edited file** |
+
