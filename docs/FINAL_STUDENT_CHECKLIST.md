@@ -216,7 +216,13 @@ Reference unchanged: not separately reported  Direction actually observed: Brier
 | Changing a control clears results and downloads | PASS | scenario switch and slider changes cleared results (owner-reported); downloads: see V8 |
 | Unlabeled fixture (Step 3) disables stress with a reason | PASS | reused from owner V5 (features-only unlabeled comparison) |
 
-**V11 sign-off** — name: **owner (reported in chat; the agent cannot sign for the owner — confirm your name here)**  date: 2026-12-15  commit: tested on `phase2-stats` (later fixed `9324546`)  manifest: `data/demo_manifest.json` unchanged
+**V11 sign-off** (owner types name and date personally)
+
+Name: ______________________
+
+Date signed: ______________________
+
+Evaluation date: 2026-12-15  commit: tested on `phase2-stats` (later fixed `9324546`)  manifest: `data/demo_manifest.json` unchanged
 Defects, fixes and reruns: owner noticed stress-tab calibration tables showed N/A Wilson intervals while the chart caption mentioned them; fixed in `9324546` (`tests/test_extended_stats.py::test_stress_tables_carry_wilson_intervals`); the stress tab should be re-looked at once, see Action 9.
 
 ## Step 5. Whole-app and clean-clone review, V9 (20 min)
@@ -245,7 +251,7 @@ your local run. In the Streamlit Cloud settings, confirm the app deploys
 
 ## Step 7. Video, V10 (1–2 h)
 Follow `docs/VIDEO_OUTLINE.md`.
-- URL: ______  Length: ______  Audio/captions checked: ______
+- URL: ______  Length: **9 min 28 s (owner-reported 2026-12-16; recorded and edited, all script sections except optional Section 8; uploaded to Google Drive; automatic captions still generating)**  Audio/captions checked: ______
 - Private-window access checked: ______
 
 ## Step 8. Submit (30 min; aim for Dec 16)
