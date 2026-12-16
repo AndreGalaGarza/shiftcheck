@@ -135,3 +135,7 @@ For this project, AI use is not merely allowed — it is **required and unrestri
 ## Questions?
 
 Post on Piazza (tag: `project`), come to office hours, or email <hmkang@umich.edu> with “BIOSTAT615” in the subject line. Proposal feedback is the main mechanism for calibrating your scope — use it.
+
+## Newer final-submission instructions (recorded 2026-12-16; supersede conflicts above)
+Supplied by the owner from `project_final_code.html` and `project_final_video.html` (summarised; files not in this repository). Both due Dec 17, 2026, 3:30 PM ET, no late submissions. Code (60 points): one Website URL, the GitHub repository. Video (20 points): one Website URL to an MP4 on U-M Google Drive, general access University of Michigan, role Viewer, confirmed playable by a classmate, kept working through Dec 31, 2026; this replaces the YouTube suggestion above. Requirement-by-requirement status: `docs/FINAL_STUDENT_CHECKLIST.md`.
+
