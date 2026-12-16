@@ -11,6 +11,11 @@ University of Michigan.
 > or confidential clinical records. This is a research/education tool, not a
 > clinical decision support system.
 
+**Documentation:** [how to use the app](#using-the-app) ·
+[methods](docs/methodology.md) · [limitations](docs/limitations.md) ·
+[tutorial: building this with coding agents](docs/agentic_tutorial.md) ·
+[AI usage](AI_USAGE.md)
+
 ## Who it is for
 Healthcare data scientists and hospital analytics researchers checking whether
 an existing risk model's **probabilities** hold up across patient populations,
@@ -49,6 +54,41 @@ Testing, Downloads (aggregate CSVs only).
 comparison → switch to the *artificial age-enriched* cohort and rerun →
 compare the Calibration tab → in setup set (a, b) to (−1, 1) or (0, 2), rerun,
 and open Stress Testing.
+
+## Statistical methods
+Short definitions; formulas and edge cases are in
+[`docs/methodology.md`](docs/methodology.md).
+- **Probability accuracy and ranking:** Brier score (Brier, 1950) and AUROC
+  (Hanley & McNeil, 1982).
+- **Calibration:** reliability diagrams on reference-derived quantile bins,
+  calibration-in-the-large, intercept and slope (Van Calster et al., 2019;
+  Steyerberg & Vergouwe, 2014).
+- **Uncertainty:** percentile bootstrap intervals (Efron & Tibshirani, 1993) and
+  Wilson score intervals (Wilson, 1927).
+- **Imbalanced outcomes:** precision–recall and average precision (Saito &
+  Rehmsmeier, 2015), plus log-loss.
+- **Distribution shift (descriptive only):** Kolmogorov–Smirnov, total variation,
+  Wasserstein and Jensen–Shannon measures; no p-values or alerts.
+- **Stress test:** artificial monotone transformation of the log-odds.
+
+References: Brier, *Monthly Weather Review* 78 (1950) 1–3 · Hanley & McNeil,
+*Radiology* 143 (1982) 29–36 · Van Calster et al., *BMC Medicine* 17 (2019) 230 ·
+Steyerberg & Vergouwe, *European Heart Journal* 35 (2014) 1925–1931 · Efron &
+Tibshirani, *An Introduction to the Bootstrap* (1993) · Wilson, *JASA* 22 (1927)
+209–212 · Saito & Rehmsmeier, *PLoS ONE* 10 (2015) e0118432 · Strack et al.,
+*BioMed Research International* (2014) 781670 (source study of the demo data).
+
+## How correctness was checked
+- A pytest suite (318 tests at the last recorded fresh-clone run), including
+  hand-computed examples, run by GitHub Actions on every push.
+- [`scripts/verify_core.py`](scripts/verify_core.py) recomputes the bundled core
+  results without the app's functions: 729 checks at tolerance 1e-12
+  ([report](docs/core-verification.md)).
+- The added statistics are cross-checked against scikit-learn, SciPy and a
+  root-finder ([report](docs/extended-verification.md)) and studied by
+  [simulation](docs/simulation/RESULTS.md).
+- The author ran acceptance checks in the running app, with AI assistance stated
+  for each ([checklist](docs/FINAL_STUDENT_CHECKLIST.md)).
 
 ## Demo data
 UCI *Diabetes 130-US Hospitals 1999–2008*
